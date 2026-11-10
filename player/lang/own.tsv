@@ -1,0 +1,254 @@
+en	sc	tc	jp	korean	french	german	spain	italian	poland	russian	ukrainian
+\n%s: %.1f GB free of %.1f GB	\n%s：可用 %.1f GB，共 %.1f GB	\n%s：可用 %.1f GB，共 %.1f GB	\n%s: 空き %.1f GB / %.1f GB	\n%s: %.1f GB 사용 가능 / %.1f GB	\n%s : %.1f Go libres sur %.1f Go	\n%s: %.1f GB frei von %.1f GB	\n%s: %.1f GB libres de %.1f GB	\n%s: %.1f GB liberi su %.1f GB	\n%s: wolne %.1f GB z %.1f GB	\n%s: свободно %.1f ГБ из %.1f ГБ	\n%s: вільно %.1f ГБ з %.1f ГБ
+\nBattery: %d %%	\n电量：%d %%	\n電量：%d %%	\n電池: %d %%	\n배터리: %d %%	\nBatterie : %d %%	\nAkku: %d %%	\nBatería: %d %%	\nBatteria: %d %%	\nBateria: %d %%	\nБатарея: %d %%	\nБатарея: %d %%
+\nTF2: can't be read, re-seat the card	\nTF2：无法读取，请重新插卡	\nTF2：無法讀取，請重新插卡	\nTF2: 読み取れません。カードを挿し直してください	\nTF2: 읽을 수 없음, 카드를 다시 끼우세요	\nTF2 : illisible, réinsérez la carte	\nTF2: nicht lesbar, Karte neu einsetzen	\nTF2: no se puede leer, vuelve a insertar la tarjeta	\nTF2: illeggibile, reinserisci la scheda	\nTF2: nieczytelna, włóż kartę ponownie	\nTF2: не читается, переустановите карту	\nTF2: не читається, переставте картку
+%d albums	%d 张专辑	%d 張專輯	%d アルバム	앨범 %d개	%d albums	%d Alben	%d álbumes	%d album	Albumy: %d	Альбомов: %d	Альбомів: %d
+%d artists	%d 位艺术家	%d 位藝術家	%d アーティスト	아티스트 %d명	%d artistes	%d Künstler	%d artistas	%d artisti	Wykonawcy: %d	Исполнителей: %d	Виконавців: %d
+%d genres	%d 种流派	%d 種流派	%d ジャンル	장르 %d개	%d genres	%d Genres	%d géneros	%d generi	Gatunki: %d	Жанров: %d	Жанрів: %d
+%d songs	%d 首歌曲	%d 首歌曲	%d 曲	%d곡	%d morceaux	%d Titel	%d canciones	%d brani	Utwory: %d	Песен: %d	Пісень: %d
+%d tracks	%d 首	%d 首	%d 曲	%d곡	%d pistes	%d Titel	%d pistas	%d tracce	Utwory: %d	Треков: %d	Треків: %d
+%d tracks · %d albums · %d artists · %d genres	%d 首 · %d 张专辑 · %d 位艺术家 · %d 种流派	%d 首 · %d 張專輯 · %d 位藝術家 · %d 種流派	%d 曲 · %d アルバム · %d アーティスト · %d ジャンル	%d곡 · 앨범 %d · 아티스트 %d · 장르 %d	%d pistes · %d albums · %d artistes · %d genres	%d Titel · %d Alben · %d Künstler · %d Genres	%d pistas · %d álbumes · %d artistas · %d géneros	%d tracce · %d album · %d artisti · %d generi	%d utw. · %d alb. · %d wyk. · %d gat.	%d трек. · %d альб. · %d исп. · %d жанр.	%d трек. · %d альб. · %d вик. · %d жанр.
+%s Shutting down in %u s.	%s %u 秒后关机。	%s %u 秒後關機。	%s %u 秒後に電源を切ります。	%s %u초 후 전원이 꺼집니다.	%s Arrêt dans %u s.	%s Ausschalten in %u s.	%s Apagado en %u s.	%s Spegnimento tra %u s.	%s Wyłączenie za %u s.	%s Выключение через %u с.	%s Вимкнення через %u с.
+%s is in use. Try again in a moment.	%s 正在使用中，请稍后再试。	%s 正在使用中，請稍後再試。	%s は使用中です。少し待ってからもう一度お試しください。	%s이(가) 사용 중입니다. 잠시 후 다시 시도하세요.	%s est utilisé. Réessayez dans un instant.	%s wird verwendet. Gleich noch einmal versuchen.	%s está en uso. Inténtalo de nuevo en un momento.	%s è in uso. Riprova tra poco.	%s jest w użyciu. Spróbuj ponownie za chwilę.	%s используется. Повторите попытку чуть позже.	%s використовується. Спробуйте ще раз трохи пізніше.
+%s on the computer. Eject on the computer, then unplug or tap Disconnect.	%s 已连接到电脑。请先在电脑上弹出，再拔线或点击“断开”。	%s 已連接到電腦。請先在電腦上退出，再拔線或點選「中斷連線」。	%s をパソコンで使用中です。パソコンで取り出してから、ケーブルを抜くか「切断」をタップしてください。	%s이(가) 컴퓨터에 연결되어 있습니다. 컴퓨터에서 꺼낸 후 케이블을 뽑거나 [연결 해제]를 누르세요.	%s sur l'ordinateur. Éjectez sur l'ordinateur, puis débranchez ou touchez Déconnecter.	%s am Computer. Am Computer auswerfen, dann abziehen oder auf Trennen tippen.	%s en el ordenador. Expúlsala en el ordenador y luego desconecta el cable o toca Desconectar.	%s sul computer. Espelli sul computer, poi scollega o tocca Disconnetti.	%s na komputerze. Wysuń na komputerze, potem odłącz kabel lub dotknij Rozłącz.	%s на компьютере. Извлеките на компьютере, затем отсоедините кабель или нажмите «Отключить».	%s на комп'ютері. Вилучіть на комп'ютері, потім від'єднайте кабель або натисніть «Від'єднати».
+1 track	1 首	1 首	1 曲	1곡	1 piste	1 Titel	1 pista	1 traccia	1 utwór	1 трек	1 трек
+Albums	@	@	@	@	Albums	@	@	@	@	@	@
+Albums tab	专辑标签页	專輯標籤頁	アルバムタブ	앨범 탭	Onglet Albums	Reiter Alben	Pestaña Álbumes	Scheda Album	Karta Albumy	Вкладка «Альбомы»	Вкладка «Альбоми»
+All rs2player settings go back to defaults, then the player reboots.\nMusic on the cards is not touched.	rs2player 的所有设置恢复默认，然后播放器重启。\n卡上的音乐不受影响。	rs2player 的所有設定恢復預設，然後播放器重新啟動。\n卡上的音樂不受影響。	rs2player の設定をすべて初期値に戻し、再起動します。\nカード上の音楽には触れません。	rs2player의 모든 설정을 기본값으로 되돌린 후 재부팅합니다.\n카드의 음악은 그대로 유지됩니다.	Tous les réglages de rs2player reviennent par défaut, puis le lecteur redémarre.\nLa musique des cartes n'est pas touchée.	Alle rs2player-Einstellungen werden zurückgesetzt, dann startet der Player neu.\nMusik auf den Karten bleibt unberührt.	Todos los ajustes de rs2player vuelven a los valores por defecto y el reproductor se reinicia.\nLa música de las tarjetas no se toca.	Tutte le impostazioni di rs2player tornano ai valori predefiniti, poi il lettore si riavvia.\nLa musica sulle schede non viene toccata.	Wszystkie ustawienia rs2player wracają do domyślnych, potem odtwarzacz się uruchomi ponownie.\nMuzyka na kartach pozostaje nietknięta.	Все настройки rs2player вернутся к исходным, затем плеер перезагрузится.\nМузыка на картах не затрагивается.	Усі налаштування rs2player повернуться до типових, потім плеєр перезавантажиться.\nМузику на картках не зачеплено.
+Analog (PO / BAL / LO)\nS/PDIF via USB-C, ≤ 192 kHz\nUSB audio (external DAC)	模拟 (PO / BAL / LO)\nS/PDIF 经 USB-C，≤ 192 kHz\nUSB 音频（外置 DAC）	類比 (PO / BAL / LO)\nS/PDIF 經 USB-C，≤ 192 kHz\nUSB 音訊（外接 DAC）	アナログ (PO / BAL / LO)\nUSB-C 経由 S/PDIF、≤ 192 kHz\nUSB オーディオ（外部 DAC）	아날로그 (PO / BAL / LO)\nUSB-C를 통한 S/PDIF, ≤ 192 kHz\nUSB 오디오 (외장 DAC)	Analogique (PO / BAL / LO)\nS/PDIF via USB-C, ≤ 192 kHz\nAudio USB (DAC externe)	Analog (PO / BAL / LO)\nS/PDIF über USB-C, ≤ 192 kHz\nUSB-Audio (externer DAC)	Analógica (PO / BAL / LO)\nS/PDIF por USB-C, ≤ 192 kHz\nAudio USB (DAC externo)	Analogica (PO / BAL / LO)\nS/PDIF via USB-C, ≤ 192 kHz\nAudio USB (DAC esterno)	Analogowe (PO / BAL / LO)\nS/PDIF przez USB-C, ≤ 192 kHz\nAudio USB (zewnętrzny DAC)	Аналог (PO / BAL / LO)\nS/PDIF через USB-C, ≤ 192 кГц\nUSB-аудио (внешний ЦАП)	Аналог (PO / BAL / LO)\nS/PDIF через USB-C, ≤ 192 кГц\nUSB-аудіо (зовнішній ЦАП)
+Analog output	模拟输出	類比輸出	アナログ出力	아날로그 출력	Sortie analogique	Analogausgang	Salida analógica	Uscita analogica	Wyjście analogowe	Аналоговый выход	Аналоговий вихід
+Artists	@	@	@	@	@	@	@	@	@	@	@
+Artists tab	艺术家标签页	藝術家標籤頁	アーティストタブ	아티스트 탭	Onglet Artistes	Reiter Künstler	Pestaña Artistas	Scheda Artisti	Karta Wykonawcy	Вкладка «Исполнители»	Вкладка «Виконавці»
+Audio device	音频设备	音訊裝置	オーディオデバイス	오디오 장치	Périphérique audio	Audiogerät	Dispositivo de audio	Dispositivo audio	Urządzenie audio	Аудиоустройство	Аудіопристрій
+Auto power-off when idle	闲置时自动关机	閒置時自動關機	アイドル時に自動電源オフ	대기 시 자동 전원 끄기	Arrêt auto. si inactif	Auto-Aus bei Leerlauf	Apagado auto. en reposo	Spegnimento auto. se inattivo	Autowyłączanie przy bezczynności	Автовыключение в простое	Автовимкнення в простої
+Balance	@	@	@	@	@	Balance	Balance	@	@	@	@
+Band 1\nBand 2\nBand 3\nBand 4\nBand 5\nBand 6\nBand 7\nBand 8\nBand 9	频段 1\n频段 2\n频段 3\n频段 4\n频段 5\n频段 6\n频段 7\n频段 8\n频段 9	頻段 1\n頻段 2\n頻段 3\n頻段 4\n頻段 5\n頻段 6\n頻段 7\n頻段 8\n頻段 9	バンド 1\nバンド 2\nバンド 3\nバンド 4\nバンド 5\nバンド 6\nバンド 7\nバンド 8\nバンド 9	밴드 1\n밴드 2\n밴드 3\n밴드 4\n밴드 5\n밴드 6\n밴드 7\n밴드 8\n밴드 9	Bande 1\nBande 2\nBande 3\nBande 4\nBande 5\nBande 6\nBande 7\nBande 8\nBande 9	Band 1\nBand 2\nBand 3\nBand 4\nBand 5\nBand 6\nBand 7\nBand 8\nBand 9	Banda 1\nBanda 2\nBanda 3\nBanda 4\nBanda 5\nBanda 6\nBanda 7\nBanda 8\nBanda 9	Banda 1\nBanda 2\nBanda 3\nBanda 4\nBanda 5\nBanda 6\nBanda 7\nBanda 8\nBanda 9	Pasmo 1\nPasmo 2\nPasmo 3\nPasmo 4\nPasmo 5\nPasmo 6\nPasmo 7\nPasmo 8\nPasmo 9	Полоса 1\nПолоса 2\nПолоса 3\nПолоса 4\nПолоса 5\nПолоса 6\nПолоса 7\nПолоса 8\nПолоса 9	Смуга 1\nСмуга 2\nСмуга 3\nСмуга 4\nСмуга 5\nСмуга 6\nСмуга 7\nСмуга 8\nСмуга 9
+Band Q	频段 Q 值	頻段 Q 值	バンド Q	밴드 Q	Q de la bande	Band-Q	Q de la banda	Q della banda	Dobroć Q pasma	Добротность Q	Добротність Q
+Band frequency	频段频率	頻段頻率	バンド周波数	밴드 주파수	Fréquence de la bande	Bandfrequenz	Frecuencia de la banda	Frequenza della banda	Częstotliwość pasma	Частота полосы	Частота смуги
+Band gain	频段增益	頻段增益	バンドゲイン	밴드 게인	Gain de la bande	Band-Gain	Ganancia de la banda	Guadagno della banda	Wzmocnienie pasma	Усиление полосы	Підсилення смуги
+Band type	频段类型	頻段類型	バンドタイプ	밴드 유형	Type de bande	Bandtyp	Tipo de banda	Tipo di banda	Typ pasma	Тип полосы	Тип смуги
+Battery % in status bar	状态栏显示电量 %	狀態列顯示電量 %	ステータスバーに電池残量 %	상태 표시줄에 배터리 %	Batterie % dans la barre	Akku % in der Statusleiste	Batería % en la barra	Batteria % nella barra	Bateria % na pasku	Заряд % в строке состояния	Заряд % у рядку стану
+Brightness	@	@	@	@	@	@	@	@	@	@	@
+Buttons work with screen off	熄屏时按键可用	熄屏時按鍵可用	画面オフ時もボタン有効	화면 꺼짐 시 버튼 사용	Boutons actifs écran éteint	Tasten bei aus. Bildschirm	Botones con pantalla apagada	Tasti a schermo spento	Przyciski przy wył. ekranie	Кнопки при выкл. экране	Кнопки при вимк. екрані
+CFW update	CFW 更新	CFW 更新	CFW アップデート	CFW 업데이트	Mise à jour CFW	CFW-Update	Actualización CFW	Aggiornamento CFW	Aktualizacja CFW	Обновление CFW	Оновлення CFW
+Cancel	@	@	@	@	@	@	@	@	@	@	@
+Center	居中	置中	中央	중앙	Centre	Mitte	Centro	Centro	Środek	Центр	Центр
+Certification	认证	認證	認証	인증	Certification	Zertifizierung	Certificación	Certificazione	Certyfikacja	Сертификация	Сертифікація
+Charge protection	@	@	@	@	@	@	@	@	@	@	@
+Clock in status bar	状态栏时钟	狀態列時鐘	ステータスバーの時計	상태 표시줄 시계	Horloge dans la barre	Uhr in der Statusleiste	Reloj en la barra	Orologio nella barra	Zegar na pasku	Часы в строке состояния	Годинник у рядку стану
+Connect a computer first.	请先连接电脑。	請先連接電腦。	先にパソコンを接続してください。	먼저 컴퓨터를 연결하세요.	Connectez d'abord un ordinateur.	Zuerst einen Computer anschließen.	Conecta primero un ordenador.	Collega prima un computer.	Najpierw podłącz komputer.	Сначала подключите компьютер.	Спочатку під'єднайте комп'ютер.
+Couldn't start HiBy's updater.	无法启动 HiBy 的升级程序。	無法啟動 HiBy 的更新程式。	HiBy のアップデーターを起動できません。	HiBy 업데이터를 시작할 수 없습니다.	Impossible de lancer l'outil de mise à jour HiBy.	HiBy-Updater konnte nicht gestartet werden.	No se pudo iniciar el actualizador de HiBy.	Impossibile avviare l'aggiornamento di HiBy.	Nie można uruchomić aktualizatora HiBy.	Не удалось запустить программу обновления HiBy.	Не вдалося запустити оновлювач HiBy.
+Couldn't start the USB drive.	无法启动 U 盘模式。	無法啟動隨身碟模式。	USB ドライブを開始できません。	USB 드라이브를 시작할 수 없습니다.	Impossible de démarrer la clé USB.	USB-Laufwerk konnte nicht gestartet werden.	No se pudo iniciar la unidad USB.	Impossibile avviare l'unità USB.	Nie można uruchomić dysku USB.	Не удалось запустить USB-накопитель.	Не вдалося запустити USB-накопичувач.
+Couldn't write to internal storage: %s	无法写入内部存储：%s	無法寫入內部儲存：%s	内部ストレージに書き込めません: %s	내부 저장소에 쓸 수 없음: %s	Écriture impossible dans la mémoire interne : %s	Interner Speicher nicht beschreibbar: %s	No se pudo escribir en el almacenamiento interno: %s	Impossibile scrivere nella memoria interna: %s	Nie można zapisać w pamięci wewnętrznej: %s	Не удалось записать во внутреннюю память: %s	Не вдалося записати у внутрішню пам’ять: %s
+Crossfade	@	@	@	Crossfade	@	@	@	@	Crossfade	@	Crossfade
+DSD gain compensation	@	@	@	@	@	@	@	@	@	@	@
+DSD output mode	@	@	@	@	@	@	@	@	@	@	@
+Dark\nLight	深色\n浅色	深色\n淺色	ダーク\nライト	다크\n라이트	@\nClair	@\nHell	@\nClaro	Scuro\nChiaro	@\nJasny	Тёмная\nСветлая	Темна\nСвітла
+Darwin digital filter	Darwin 数字滤波器	Darwin 數位濾波器	Darwin デジタルフィルター	Darwin 디지털 필터	Filtre numérique Darwin	Darwin-Digitalfilter	Filtro digital Darwin	Filtro digitale Darwin	Filtr cyfrowy Darwin	Цифровой фильтр Darwin	Цифровий фільтр Darwin
+Date and time	日期和时间	日期和時間	日付と時刻	날짜 및 시간	Date et heure	Datum und Uhrzeit	Fecha y hora	Data e ora	Data i godzina	Дата и время	Дата і час
+Default\nMiddle\nBig	@\n@\n@	@\n@\n@	@\n@\n@	@\n@\n@	@\n@\n@	@\n@\n@	@\n@\n@	@\n@\n@	@\n@\n@	@\n@\n@	@\n@\n@
+Digital filter	@	@	@	@	@	@	@	@	@	@	@
+Disconnect	断开	中斷連線	@	연결 해제	@	@	@	@	@	Отключить	@
+Disconnect USB?	@	@	@	@	@	@	@	@	@	@	@
+Native\nDoP\nPCM	Native\nDoP\nPCM	Native\nDoP\nPCM	@\nDoP\nPCM	Native\nDoP\nPCM	@\nDoP\nPCM	@\nDoP\nPCM	@\nDoP\nPCM	@\nDoP\nPCM	Native\nDoP\nPCM	Native\nDoP\nPCM	Native\nDoP\nPCM
+EQ	均衡器	等化器	イコライザー	이퀄라이저	Égaliseur	Equalizer	Ecualizador	Equalizzatore	Korektor	Эквалайзер	Еквалайзер
+Eject the cards on the computer first, or files being copied can be lost.	请先在电脑上弹出卡，否则正在复制的文件可能丢失。	請先在電腦上退出卡，否則正在複製的檔案可能遺失。	先にパソコンでカードを取り出してください。コピー中のファイルが失われることがあります。	먼저 컴퓨터에서 카드를 꺼내세요. 복사 중인 파일이 손실될 수 있습니다.	Éjectez d'abord les cartes sur l'ordinateur, sinon les fichiers en cours de copie peuvent être perdus.	Zuerst die Karten am Computer auswerfen, sonst können Dateien, die gerade kopiert werden, verloren gehen.	Expulsa primero las tarjetas en el ordenador o podrían perderse los archivos que se están copiando.	Espelli prima le schede sul computer, altrimenti i file in copia possono andare persi.	Najpierw wysuń karty na komputerze, inaczej kopiowane pliki mogą zostać utracone.	Сначала извлеките карты на компьютере, иначе копируемые файлы могут быть потеряны.	Спочатку вилучіть картки на комп'ютері, інакше файли, що копіюються, можуть бути втрачені.
+Equalizer	@	@	@	@	@	Equalizer	@	@	Equalizer	@	@
+Equalizer (PCM only)	均衡器（仅 PCM）	等化器（僅 PCM）	イコライザー（PCM のみ）	이퀄라이저 (PCM 전용)	Égaliseur (PCM seul.)	Equalizer (nur PCM)	Ecualizador (solo PCM)	Equalizzatore (solo PCM)	Korektor (tylko PCM)	Эквалайзер (только PCM)	Еквалайзер (лише PCM)
+Extended exposure to high volume can lead to hearing damage.	@	@	@	@	@	@	@	@	@	@	@
+Files	@	@	@	@	@	@	@	@	@	@	@
+Files tab	文件标签页	檔案標籤頁	ファイルタブ	파일 탭	Onglet Fichiers	Reiter Dateien	Pestaña Archivos	Scheda File	Karta Pliki	Вкладка «Файлы»	Вкладка «Файли»
+Fine-tuning (-20...+20)\nMiddling (-40...+40)\nExcessive (-100...+100)	@\n@\n@	@\n@\n@	@\n@\n@	@\n@\n@	@\n@\n@	@\nMiddling (-40...+40)\n@	@\n@\n@	@\n@\n@	@\n@\n@	@\n@\n@	@\n@\n@
+Flash	刷写	燒錄	書き込む	플래시	Flasher	Flashen	Grabar	Scrivi	Wgraj	Прошить	Прошити
+Flash rs2ii.upt from TF1? HiBy's updater writes it, then the DAP restarts.	从 TF1 刷写 rs2ii.upt？由 HiBy 的升级程序写入，然后播放器重启。	從 TF1 燒錄 rs2ii.upt？由 HiBy 的更新程式寫入，然後播放器重新啟動。	TF1 の rs2ii.upt を書き込みますか? HiBy のアップデーターが書き込み、その後再起動します。	TF1의 rs2ii.upt를 플래시할까요? HiBy 업데이터가 기록한 후 기기가 재시작됩니다.	Flasher rs2ii.upt depuis TF1 ? L'outil de mise à jour HiBy l'écrit, puis le lecteur redémarre.	rs2ii.upt von TF1 flashen? Der HiBy-Updater schreibt es, dann startet der Player neu.	¿Grabar rs2ii.upt desde TF1? El actualizador de HiBy lo escribe y luego el reproductor se reinicia.	Scrivere rs2ii.upt da TF1? Lo scrive l'aggiornamento di HiBy, poi il lettore si riavvia.	Wgrać rs2ii.upt z TF1? Zapisze go aktualizator HiBy, potem odtwarzacz się uruchomi ponownie.	Прошить rs2ii.upt с TF1? Его запишет программа обновления HiBy, затем плеер перезапустится.	Прошити rs2ii.upt з TF1? Його запише оновлювач HiBy, потім плеєр перезапуститься.
+Fn key	@	@	@	@	@	@	@	@	@	@	@
+Gain	@	@	@	Gain	Gain	Gain	@	@	@	@	Gain
+Gapless	无缝	無縫	ギャップレス	갭리스	Sans blanc	Lückenlos	Sin pausas	Senza pause	Bez przerw	Без пауз	Без пауз
+Gapless playback	@	@	@	갭리스 재생	@	@	@	@	@	@	@
+Genres	Genres	Genres	Genres	Genres	Genres	Genres	@	@	@	@	@
+Genres tab	流派标签页	流派標籤頁	ジャンルタブ	장르 탭	Onglet Genres	Reiter Genres	Pestaña Géneros	Scheda Generi	Karta Gatunki	Вкладка «Жанры»	Вкладка «Жанри»
+In-line remote	@	@	@	@	@	@	@	@	@	@	@
+In order	顺序播放	順序播放	順番に再生	순서대로	Dans l'ordre	Der Reihe nach	En orden	In ordine	Po kolei	По порядку	По порядку
+In order\nRepeat all\nRepeat one\nShuffle	顺序播放\n列表循环\n单曲循环\n@	順序播放\n列表循環\n單曲循環\n@	順番に再生\n全曲リピート\n1曲リピート\n@	순서대로\n전체 반복\n한 곡 반복\n@	Dans l'ordre\nTout répéter\nRépéter un\n@	Der Reihe nach\nAlle wiederholen\nEinen wiederholen\nShuffle	En orden\nRepetir todo\nRepetir una\n@	In ordine\nRipeti tutto\nRipeti uno\n@	Po kolei\nPowtarzaj wszystko\nPowtarzaj jeden\n@	По порядку\nПовтор всех\nПовтор одного\n@	По порядку\nПовтор усіх\nПовтор одного\n@
+Install	安装	安裝	インストール	설치	Installer	Installieren	Instalar	Installa	Zainstaluj	Установить	Встановити
+Install CFW update from TF1	从 TF1 安装 CFW 更新	從 TF1 安裝 CFW 更新	TF1 から CFW アップデートをインストール	TF1에서 CFW 업데이트 설치	Installer la mise à jour CFW depuis TF1	CFW-Update von TF1 installieren	Instalar actualización CFW desde TF1	Installa aggiornamento CFW da TF1	Zainstaluj aktualizację CFW z TF1	Установить обновление CFW с TF1	Встановити оновлення CFW з TF1
+Install the new player from TF1, then reboot?	从 TF1 安装新的播放器，然后重启？	從 TF1 安裝新的播放器，然後重新啟動？	TF1 から新しいプレーヤーをインストールして再起動しますか?	TF1에서 새 플레이어를 설치한 후 재부팅할까요?	Installer le nouveau lecteur depuis TF1, puis redémarrer ?	Neuen Player von TF1 installieren und neu starten?	¿Instalar el nuevo reproductor desde TF1 y reiniciar?	Installare il nuovo lettore da TF1 e riavviare?	Zainstalować nowy odtwarzacz z TF1 i uruchomić ponownie?	Установить новый плеер с TF1 и перезагрузить?	Встановити новий плеєр з TF1 і перезавантажити?
+Jan\nFeb\nMar\nApr\nMay\nJun\nJul\nAug\nSep\nOct\nNov\nDec	1月\n2月\n3月\n4月\n5月\n6月\n7月\n8月\n9月\n10月\n11月\n12月	1月\n2月\n3月\n4月\n5月\n6月\n7月\n8月\n9月\n10月\n11月\n12月	1月\n2月\n3月\n4月\n5月\n6月\n7月\n8月\n9月\n10月\n11月\n12月	1월\n2월\n3월\n4월\n5월\n6월\n7월\n8월\n9월\n10월\n11월\n12월	janv.\nfévr.\nmars\navr.\nmai\njuin\njuil.\naoût\nsept.\noct.\nnov.\ndéc.	Jan.\nFeb.\nMärz\nApr.\nMai\nJuni\nJuli\nAug.\nSep.\nOkt.\nNov.\nDez.	ene.\nfeb.\nmar.\nabr.\nmay.\njun.\njul.\nago.\nsept.\noct.\nnov.\ndic.	gen\nfeb\nmar\napr\nmag\ngiu\nlug\nago\nset\nott\nnov\ndic	sty\nlut\nmar\nkwi\nmaj\ncze\nlip\nsie\nwrz\npaź\nlis\ngru	янв\nфев\nмар\nапр\nмай\nиюн\nиюл\nавг\nсен\nокт\nноя\nдек	січ\nлют\nбер\nкві\nтра\nчер\nлип\nсер\nвер\nжов\nлис\nгру
+LED indicator	LED 指示灯	LED 指示燈	LED インジケーター	LED 표시등	Voyant LED	LED-Anzeige	Indicador LED	Indicatore LED	Wskaźnik LED	LED-индикатор	LED-індикатор
+LOCKED  	已锁定  	已鎖定  	ロック中  	잠김  	VERROUILLÉ  	GESPERRT  	BLOQUEADO  	BLOCCATO  	ZABLOKOWANE  	БЛОК  	БЛОК  
+Language	@	@	@	@	@	@	@	@	@	@	@
+Last used\n10\n20\n30\n40\n50	上次使用\n10\n20\n30\n40\n50	上次使用\n10\n20\n30\n40\n50	前回の値\n10\n20\n30\n40\n50	마지막 사용\n10\n20\n30\n40\n50	Dernier utilisé\n10\n20\n30\n40\n50	Zuletzt benutzt\n10\n20\n30\n40\n50	Último usado\n10\n20\n30\n40\n50	Ultimo usato\n10\n20\n30\n40\n50	Ostatnio używana\n10\n20\n30\n40\n50	Последняя\n10\n20\n30\n40\n50	Остання\n10\n20\n30\n40\n50
+Library	音乐库	音樂庫	ライブラリ	라이브러리	Bibliothèque	Mediathek	Biblioteca	Libreria	Biblioteka	Медиатека	Медіатека
+Library tabs (stock: music categories)	音乐库标签页（原厂：音乐分类）	音樂庫標籤頁（原廠：音樂分類）	ライブラリタブ（純正: 音楽カテゴリー）	라이브러리 탭 (순정: 음악 분류)	Onglets de la bibliothèque (d'origine : catégories)	Mediathek-Reiter (Original: Kategorien)	Pestañas de la biblioteca (original: categorías)	Schede della libreria (originale: categorie)	Karty biblioteki (fabrycznie: kategorie)	Вкладки медиатеки (сток: категории)	Вкладки медіатеки (сток: категорії)
+Line out	@	@	@	@	@	@	@	@	@	@	@
+Line out runs at full fixed level. Unplug headphones / IEMs first.	线路输出为固定满电平。请先拔下耳机 / 入耳式耳机。	線路輸出為固定滿電平。請先拔下耳機 / 入耳式耳機。	ライン出力は最大固定レベルです。先にヘッドホン / イヤホンを外してください。	라인 출력은 최대 고정 레벨입니다. 먼저 헤드폰 / 이어폰을 빼세요.	La sortie ligne est au niveau fixe maximal. Débranchez d'abord casque / intra-auriculaires.	Line-Out läuft mit festem Maximalpegel. Zuerst Kopfhörer / IEMs abziehen.	La salida de línea va a nivel fijo máximo. Desconecta antes los auriculares / IEM.	L'uscita di linea è a livello fisso massimo. Scollega prima cuffie / IEM.	Wyjście liniowe ma stały, pełny poziom. Najpierw odłącz słuchawki / IEM.	Линейный выход работает на полном фиксированном уровне. Сначала отключите наушники / IEM.	Лінійний вихід працює на повному фіксованому рівні. Спершу від'єднайте навушники / IEM.
+Low shelf\nPeak\nHigh shelf	低架\n峰值\n高架	低架\n峰值\n高架	ローシェルフ\nピーク\nハイシェルフ	로우 셸프\n피크\n하이 셸프	Plateau grave\nCrête\nPlateau aigu	Low-Shelf\nPeak\nHigh-Shelf	Estante grave\nPico\nEstante agudo	Shelf bassi\nPicco\nShelf alti	Półka niska\nSzczyt\nPółka wysoka	Полка НЧ\nПик\nПолка ВЧ	Полиця НЧ\nПік\nПолиця ВЧ
+Lyrics	歌词	歌詞	歌詞	가사	Paroles	Liedtext	Letra	Testo	Tekst	Текст песни	Текст пісні
+Lyrics colour	歌词颜色	歌詞顏色	歌詞の色	가사 색상	Couleur des paroles	Liedtextfarbe	Color de la letra	Colore del testo	Kolor tekstu	Цвет текста песни	Колір тексту пісні
+Lyrics size	@	@	@	@	@	@	@	@	@	@	@
+MSEB	MSEB	MSEB	MSEB	MSEB	MSEB	MSEB	MSEB	MSEB	MSEB	MSEB	MSEB
+Max digital volume (S/PDIF, USB)	最大数字音量（S/PDIF、USB）	最大數位音量（S/PDIF、USB）	デジタル音量最大（S/PDIF、USB）	최대 디지털 볼륨 (S/PDIF, USB)	Volume numérique max (S/PDIF, USB)	Max. Digitallautstärke (S/PDIF, USB)	Volumen digital máx. (S/PDIF, USB)	Volume digitale max (S/PDIF, USB)	Maks. głośność cyfrowa (S/PDIF, USB)	Макс. цифровая громкость (S/PDIF, USB)	Макс. цифрова гучність (S/PDIF, USB)
+Maximum volume	最大音量	最大音量	最大音量	최대 볼륨	Volume maximal	Maximale Lautstärke	Volumen máximo	Volume massimo	Maksymalna głośność	Максимальная громкость	Максимальна гучність
+Music mode	音乐模式	音樂模式	ミュージックモード	음악 모드	Mode musique	Musikmodus	Modo música	Modalità musica	Tryb muzyki	Режим музыки	Режим музики
+NOS	NOS	NOS	NOS	NOS	NOS	NOS	NOS	NOS	NOS	NOS	NOS
+NOS (no oversampling)	NOS（无超采样）	NOS（無超取樣）	NOS（オーバーサンプリングなし）	NOS (오버샘플링 없음)	NOS (sans suréchantillonnage)	NOS (kein Oversampling)	NOS (sin sobremuestreo)	NOS (senza sovracampionamento)	NOS (bez nadpróbkowania)	NOS (без передискретизации)	NOS (без передискретизації)
+Never\n10 min\n20 min\n30 min\n60 min	从不\n10 min\n20 min\n30 min\n60 min	從不\n10 min\n20 min\n30 min\n60 min	しない\n10 min\n20 min\n30 min\n60 min	안 함\n10 min\n20 min\n30 min\n60 min	Jamais\n10 min\n20 min\n30 min\n60 min	Nie\n10 min\n20 min\n30 min\n60 min	Nunca\n10 min\n20 min\n30 min\n60 min	Mai\n10 min\n20 min\n30 min\n60 min	Nigdy\n10 min\n20 min\n30 min\n60 min	Никогда\n10 min\n20 min\n30 min\n60 min	Ніколи\n10 min\n20 min\n30 min\n60 min
+Never\n15 s\n30 s\n1 min\n2 min\n5 min\n10 min	从不\n15 s\n30 s\n1 min\n2 min\n5 min\n10 min	從不\n15 s\n30 s\n1 min\n2 min\n5 min\n10 min	しない\n15 s\n30 s\n1 min\n2 min\n5 min\n10 min	안 함\n15 s\n30 s\n1 min\n2 min\n5 min\n10 min	Jamais\n15 s\n30 s\n1 min\n2 min\n5 min\n10 min	Nie\n15 s\n30 s\n1 min\n2 min\n5 min\n10 min	Nunca\n15 s\n30 s\n1 min\n2 min\n5 min\n10 min	Mai\n15 s\n30 s\n1 min\n2 min\n5 min\n10 min	Nigdy\n15 s\n30 s\n1 min\n2 min\n5 min\n10 min	Никогда\n15 s\n30 s\n1 min\n2 min\n5 min\n10 min	Ніколи\n15 s\n30 s\n1 min\n2 min\n5 min\n10 min
+No card found	未找到存储卡	未找到記憶卡	カードが見つかりません	카드를 찾을 수 없음	Aucune carte trouvée	Keine Karte gefunden	No se encontró tarjeta	Nessuna scheda trovata	Nie znaleziono karty	Карта не найдена	Картку не знайдено
+No card to share.	没有可共享的卡。	沒有可分享的卡。	共有できるカードがありません。	공유할 카드가 없습니다.	Aucune carte à partager.	Keine Karte zum Freigeben.	No hay ninguna tarjeta que compartir.	Nessuna scheda da condividere.	Brak karty do udostępnienia.	Нет карты для подключения.	Немає картки для підключення.
+No music found	@	@	@	@	@	@	@	@	@	@	@
+No update found. Copy rs2player and rs2player.md5 into cfw/update on TF1, or rs2ii.upt to the root of TF1.	未找到更新。请将 rs2player 和 rs2player.md5 复制到 TF1 的 cfw/update，或将 rs2ii.upt 复制到 TF1 根目录。	未找到更新。請將 rs2player 和 rs2player.md5 複製到 TF1 的 cfw/update，或將 rs2ii.upt 複製到 TF1 根目錄。	アップデートがありません。rs2player と rs2player.md5 を TF1 の cfw/update に、または rs2ii.upt を TF1 のルートにコピーしてください。	업데이트가 없습니다. rs2player와 rs2player.md5를 TF1의 cfw/update에, 또는 rs2ii.upt를 TF1 루트에 복사하세요.	Aucune mise à jour. Copiez rs2player et rs2player.md5 dans cfw/update sur TF1, ou rs2ii.upt à la racine de TF1.	Kein Update gefunden. rs2player und rs2player.md5 nach cfw/update auf TF1 kopieren, oder rs2ii.upt ins Hauptverzeichnis von TF1.	No hay actualización. Copia rs2player y rs2player.md5 en cfw/update de TF1, o rs2ii.upt en la raíz de TF1.	Nessun aggiornamento. Copia rs2player e rs2player.md5 in cfw/update su TF1, oppure rs2ii.upt nella radice di TF1.	Brak aktualizacji. Skopiuj rs2player i rs2player.md5 do cfw/update na TF1 albo rs2ii.upt do katalogu głównego TF1.	Обновление не найдено. Скопируйте rs2player и rs2player.md5 в cfw/update на TF1 или rs2ii.upt в корень TF1.	Оновлення не знайдено. Скопіюйте rs2player і rs2player.md5 у cfw/update на TF1 або rs2ii.upt у корінь TF1.
+Normal\n180°	正常\n180°	正常\n180°	標準\n180°	보통\n180°	Normale\n180°	Normal\n180°	Normal\n180°	Normale\n180°	Normalny\n180°	Обычный\n180°	Звичайний\n180°
+Not in this firmware image.	此固件镜像中没有。	此韌體映像中沒有。	このファームウェアイメージにはありません。	이 펌웨어 이미지에 없습니다.	Absent de cette image du firmware.	Nicht in diesem Firmware-Image.	No está en esta imagen del firmware.	Non presente in questa immagine firmware.	Brak w tym obrazie firmware.	Нет в этом образе прошивки.	Немає в цьому образі прошивки.
+Not now	暂不	暫不	今はしない	나중에	Pas maintenant	Nicht jetzt	Ahora no	Non ora	Nie teraz	Не сейчас	Не зараз
+Key lock\nScreen on / off\nVertical flip (180°)	@\n屏幕开 / 关\n@	@\n螢幕開 / 關\n@	@\n画面オン / オフ\n@	@\n화면 켜기 / 끄기\n@	@\nÉcran allumé / éteint\n@	@\nBildschirm an / aus\n@	@\nPantalla on / off\n@	@\nSchermo on / off\n@	@\nEkran wł. / wył.\n@	@\nЭкран вкл. / выкл.\n@	@\nЕкран увімк. / вимк.\n@
+Nothing playing	未在播放	未在播放	再生していません	재생 중 아님	Aucune lecture	Keine Wiedergabe	Nada en reproducción	Nessuna riproduzione	Nic nie gra	Ничего не играет	Нічого не грає
+Nothing playing.	未在播放。	未在播放。	再生していません。	재생 중이 아닙니다.	Aucune lecture.	Keine Wiedergabe.	Nada en reproducción.	Nessuna riproduzione.	Nic nie gra.	Ничего не играет.	Нічого не грає.
+OK	确定	確定	OK	확인	OK	OK	Aceptar	OK	OK	ОК	ОК
+Off\n24 h\n12 h	关\n24 h\n12 h	關\n24 h\n12 h	オフ\n24 h\n12 h	끄기\n24 h\n12 h	Désactivé\n24 h\n12 h	Aus\n24 h\n12 h	Desactivado\n24 h\n12 h	Disattivato\n24 h\n12 h	Wył.\n24 h\n12 h	Выкл.\n24 h\n12 h	Вимк.\n24 h\n12 h
+Off\nStart of the last track\nLast position	关\n上一首曲目的开头\n上次位置	關\n上一首曲目的開頭\n上次位置	オフ\n前回の曲の先頭\n前回の位置	끄기\n마지막 곡의 처음\n마지막 위치	Désactivé\nDébut du dernier morceau\nDernière position	Aus\nAnfang des letzten Titels\nLetzte Position	Desactivado\nInicio de la última pista\nÚltima posición	Disattivato\nInizio dell'ultimo brano\nUltima posizione	Wył.\nPoczątek ostatniego utworu\nOstatnia pozycja	Выкл.\nНачало последнего трека\nПоследняя позиция	Вимк.\nПочаток останнього треку\nОстання позиція
+Off\nStop charging at 80 %\nStop charging at 90 %	关\n充至 80 % 时停止\n充至 90 % 时停止	關\n充至 80 % 時停止\n充至 90 % 時停止	オフ\n80 % で充電停止\n90 % で充電停止	끄기\n80 %에서 충전 중지\n90 %에서 충전 중지	Désactivé\nArrêter la charge à 80 %\nArrêter la charge à 90 %	Aus\nLaden bei 80 % stoppen\nLaden bei 90 % stoppen	Desactivado\nDetener la carga al 80 %\nDetener la carga al 90 %	Disattivato\nInterrompi la carica all'80 %\nInterrompi la carica al 90 %	Wył.\nZatrzymaj ładowanie przy 80 %\nZatrzymaj ładowanie przy 90 %	Выкл.\nОстановить заряд на 80 %\nОстановить заряд на 90 %	Вимк.\nЗупинити заряд на 80 %\nЗупинити заряд на 90 %
+Off\nTrack gain\nAlbum gain	关\n按曲目增益\n按专辑增益	關\n按曲目增益\n按專輯增益	オフ\nトラックゲイン\nアルバムゲイン	끄기\n트랙 게인\n앨범 게인	Désactivé\nGain par piste\nGain par album	Aus\nTitel-Gain\nAlbum-Gain	Desactivado\nGanancia por pista\nGanancia por álbum	Disattivato\nGuadagno per traccia\nGuadagno per album	Wył.\nWzmocnienie utworu\nWzmocnienie albumu	Выкл.\nПо треку\nПо альбому	Вимк.\nЗа треком\nЗа альбомом
+Off (screen goes dark)\nAlbum cover	关（屏幕变黑）\n@	關（螢幕變黑）\n@	オフ（画面が暗くなる）\n@	끄기 (화면 꺼짐)\n@	Désactivé (écran noir)\n@	Aus (Bildschirm dunkel)\n@	Desactivado (pantalla negra)\n@	Disattivato (schermo nero)\n@	Wył. (ekran gaśnie)\n@	Выкл. (экран гаснет)\n@	Вимк. (екран гасне)\n@
+Open Playing when a track starts	开始播放时打开播放页面	開始播放時開啟播放頁面	再生開始時に再生画面を開く	재생 시작 시 재생 화면 열기	Ouvrir la lecture au début d'un morceau	Wiedergabe öffnen, wenn ein Titel startet	Abrir reproducción al iniciar una pista	Apri la riproduzione all'avvio di un brano	Otwórz odtwarzanie przy starcie utworu	Открывать экран воспроизведения при запуске	Відкривати екран відтворення під час запуску
+Orange\nWhite\nGrey\nAmber	橙色\n白色\n灰色\n琥珀色	橙色\n白色\n灰色\n琥珀色	オレンジ\nホワイト\nグレー\nアンバー	주황\n흰색\n회색\n앰버	Orange\nBlanc\nGris\nAmbre	Orange\nWeiß\nGrau\nBernstein	Naranja\nBlanco\nGris\nÁmbar	Arancione\nBianco\nGrigio\nAmbra	Pomarańczowy\nBiały\nSzary\nBursztynowy	Оранжевый\nБелый\nСерый\nЯнтарный	Помаранчевий\nБілий\nСірий\nБурштиновий
+Output	输出	輸出	出力	출력	Sortie	Ausgang	Salida	Uscita	Wyjście	Выход	Вихід
+PEQ band	PEQ 频段	PEQ 頻段	PEQ バンド	PEQ 밴드	Bande PEQ	PEQ-Band	Banda PEQ	Banda PEQ	Pasmo PEQ	Полоса PEQ	Смуга PEQ
+PEQ pre-amp	PEQ 前级增益	PEQ 前級增益	PEQ プリアンプ	PEQ 프리앰프	Préampli PEQ	PEQ-Vorverstärkung	Preamplificador PEQ	Preamplificatore PEQ	Przedwzmacniacz PEQ	Предусиление PEQ	Попереднє підсилення PEQ
+Parametric EQ (PEQ)	参数均衡器 (PEQ)	參數等化器 (PEQ)	パラメトリック EQ (PEQ)	파라메트릭 EQ (PEQ)	Égaliseur paramétrique (PEQ)	Parametrischer EQ (PEQ)	Ecualizador paramétrico (PEQ)	Equalizzatore parametrico (PEQ)	Korektor parametryczny (PEQ)	Параметрический EQ (PEQ)	Параметричний EQ (PEQ)
+Pause, then power off\nPause only	暂停后关机\n仅暂停	暫停後關機\n僅暫停	一時停止してから電源オフ\n一時停止のみ	일시정지 후 전원 끄기\n일시정지만	Pause, puis arrêt\nPause seulement	Pausieren, dann ausschalten\nNur pausieren	Pausar y apagar\nSolo pausar	Pausa, poi spegni\nSolo pausa	Pauza, potem wyłączenie\nTylko pauza	Пауза, затем выключение\nТолько пауза	Пауза, потім вимкнення\nЛише пауза
+Play	@	@	@	@	@	@	@	@	@	@	@
+Play mode	@	@	@	@	@	@	@	@	@	@	@
+Play through albums	@	@	@	@	@	@	@	@	@	@	@
+Play through folders	@	@	@	@	@	@	@	@	@	@	@
+Playback paused.	播放已暂停。	播放已暫停。	再生を一時停止しました。	재생이 일시정지되었습니다.	Lecture en pause.	Wiedergabe pausiert.	Reproducción en pausa.	Riproduzione in pausa.	Odtwarzanie wstrzymane.	Воспроизведение на паузе.	Відтворення призупинено.
+Playing	@	@	再生中	재생 중	Lecture	Wiedergabe	Sonando	Ascolto	Teraz	Плеер	Плеєр
+Power	电源	電源	電源	전원	Alimentation	Ein/Aus	Encendido	Alimentazione	Zasilanie	Питание	Живлення
+Power off	关机	關機	電源オフ	전원 끄기	Éteindre	Ausschalten	Apagar	Spegni	Wyłącz	Выключить	Вимкнути
+Power-on volume	开机音量	開機音量	起動時の音量	전원 켤 때 볼륨	Volume à l'allumage	Lautstärke beim Einschalten	Volumen al encender	Volume all'accensione	Głośność po włączeniu	Громкость при включении	Гучність під час увімкнення
+Reboot	重启	重新啟動	再起動	재부팅	Redémarrer	Neustart	Reiniciar	Riavvia	Uruchom ponownie	Перезагрузить	Перезавантажити
+Reboot into HiBy's stock firmware?\nOnce: the next start asks again.	重启进入 HiBy 原厂固件？\n仅一次：下次启动时会再次询问。	重新啟動進入 HiBy 原廠韌體？\n僅一次：下次啟動時會再次詢問。	HiBy 純正ファームウェアで再起動しますか?\n一度のみ: 次回の起動時に再度確認します。	HiBy 순정 펌웨어로 재부팅할까요?\n한 번만: 다음 시작 시 다시 묻습니다.	Redémarrer sur le firmware d'origine HiBy ?\nUne fois : le prochain démarrage redemandera.	In die HiBy-Original-Firmware neu starten?\nEinmalig: Beim nächsten Start wird erneut gefragt.	¿Reiniciar en el firmware original de HiBy?\nUna vez: el próximo arranque volverá a preguntar.	Riavviare nel firmware originale HiBy?\nUna volta: al prossimo avvio verrà chiesto di nuovo.	Uruchomić fabryczny firmware HiBy?\nJednorazowo: przy następnym starcie zapyta znowu.	Перезагрузиться в стоковую прошивку HiBy?\nОдин раз: при следующем запуске спросит снова.	Перезавантажитися в стокову прошивку HiBy?\nОдин раз: під час наступного запуску спитає знову.
+Reboot the player?	重启播放器？	重新啟動播放器？	プレーヤーを再起動しますか?	플레이어를 재부팅할까요?	Redémarrer le lecteur ?	Player neu starten?	¿Reiniciar el reproductor?	Riavviare il lettore?	Uruchomić odtwarzacz ponownie?	Перезагрузить плеер?	Перезавантажити плеєр?
+Repeat all	列表循环	列表循環	全曲リピート	전체 반복	Tout répéter	Alle wiederholen	Repetir todo	Ripeti tutto	Powtarzaj wszystko	Повтор всех	Повтор усіх
+Repeat one	单曲循环	單曲循環	1曲リピート	한 곡 반복	Répéter un	Einen wiederholen	Repetir una	Ripeti uno	Powtarzaj jeden	Повтор одного	Повтор одного
+ReplayGain (PCM, never clips)	ReplayGain（PCM，不会削波）	ReplayGain（PCM，不會削波）	ReplayGain（PCM、クリップなし）	ReplayGain (PCM, 클리핑 없음)	ReplayGain (PCM, sans écrêtage)	ReplayGain (PCM, ohne Clipping)	ReplayGain (PCM, sin recortes)	ReplayGain (PCM, senza clipping)	ReplayGain (PCM, bez przesterowań)	ReplayGain (PCM, без клиппинга)	ReplayGain (PCM, без кліпінгу)
+Rescan library	重新扫描音乐库	重新掃描音樂庫	ライブラリを再スキャン	라이브러리 다시 검색	Réanalyser la bibliothèque	Mediathek neu einlesen	Volver a escanear la biblioteca	Ripeti la scansione della libreria	Przeskanuj bibliotekę	Пересканировать медиатеку	Пересканувати медіатеку
+Reset	重置	重置	リセット	초기화	Réinitialiser	Zurücksetzen	Restablecer	Ripristina	Resetuj	Сбросить	Скинути
+Restore defaults	恢复默认设置	恢復預設設定	初期設定に戻す	기본값 복원	Rétablir les réglages par défaut	Standard wiederherstellen	Restaurar valores predeterminados	Ripristina predefiniti	Przywróć domyślne	Сбросить настройки	Скинути налаштування
+Resume playback at power-on	开机时继续播放	開機時繼續播放	起動時に再生を再開	전원 켤 때 재생 이어가기	Reprendre la lecture à l'allumage	Wiedergabe beim Einschalten fortsetzen	Reanudar al encender	Riprendi all'accensione	Wznów po włączeniu	Продолжать при включении	Продовжувати під час увімкнення
+Scanning the cards…	正在扫描存储卡…	正在掃描記憶卡…	カードをスキャン中…	카드 검색 중…	Analyse des cartes…	Karten werden eingelesen…	Escaneando las tarjetas…	Scansione delle schede…	Skanowanie kart…	Сканирование карт…	Сканування карток…
+Scanning… %d files	正在扫描… %d 个文件	正在掃描… %d 個檔案	スキャン中… %d ファイル	검색 중… 파일 %d개	Analyse… %d fichiers	Einlesen… %d Dateien	Escaneando… %d archivos	Scansione… %d file	Skanowanie… plików: %d	Сканирование… файлов: %d	Сканування… файлів: %d
+Screen off	@	@	@	@	@	@	@	@	@	@	@
+Screen off after	熄屏时间	熄屏時間	画面オフまでの時間	화면 꺼짐 시간	Écran éteint après	Bildschirm aus nach	Apagar pantalla tras	Spegni schermo dopo	Wyłącz ekran po	Выключать экран через	Вимикати екран через
+Screen rotation	@	@	@	@	@	@	@	@	@	@	@
+Screensaver	屏保	螢幕保護	スクリーンセーバー	화면 보호기	Économiseur d'écran	Bildschirmschoner	Salvapantallas	Salvaschermo	Wygaszacz ekranu	Заставка	Заставка
+Set	设置	設定	設定	설정	Régler	Einstellen	Ajustar	Imposta	Ustaw	Установить	Встановити
+Set date and time	设置日期和时间	設定日期和時間	日付と時刻の設定	날짜 및 시간 설정	Régler la date et l'heure	Datum und Uhrzeit einstellen	Ajustar fecha y hora	Imposta data e ora	Ustaw datę i godzinę	Установить дату и время	Встановити дату й час
+Settings	@	設定	@	@	Réglages	Optionen	Ajustes	Opzioni	Ustawienia	@	Параметри
+Shortcut menu	@	@	@	@	@	@	@	@	@	@	@
+Shortcut menu tiles	快捷菜单图块	快捷選單圖塊	ショートカットメニューのタイル	바로가기 메뉴 타일	Tuiles du menu raccourci	Kacheln im Schnellmenü	Mosaicos del menú rápido	Riquadri del menu rapido	Kafelki menu skrótów	Плитки меню быстрого доступа	Плитки меню швидкого доступу
+Shuffle	@	@	@	@	@	Shuffle	@	@	@	@	@
+Shuffle all	全部随机	全部隨機	すべてシャッフル	전체 셔플	Tout en aléatoire	Alle zufällig	Aleatorio todo	Tutto casuale	Losowo wszystkie	Перемешать все	Перемішати всі
+Sleep timer	@	@	@	@	@	@	@	@	@	@	@
+Small\nStandard\nLarge\nExtra large	@\n@\n@\n@	@\n@\n@\n@	@\n@\n@\n@	@\n@\n@\n@	@\nStandard\n@\n@	@\nStandard\n@\n@	@\n@\n@\n@	@\n@\n@\n@	@\n@\n@\n@	@\n@\n@\n@	@\n@\n@\n@
+Songs	歌曲	歌曲	曲	노래	Morceaux	Titel	Canciones	Brani	Utwory	Песни	Пісні
+Songs tab	歌曲标签页	歌曲標籤頁	曲タブ	노래 탭	Onglet Morceaux	Reiter Titel	Pestaña Canciones	Scheda Brani	Karta Utwory	Вкладка «Песни»	Вкладка «Пісні»
+Stock firmware	原厂固件	原廠韌體	純正ファームウェア	순정 펌웨어	Firmware d'origine	Original-Firmware	Firmware original	Firmware originale	Fabryczny firmware	Стоковая прошивка	Стокова прошивка
+Storage	@	@	@	@	@	@	@	@	@	@	@
+Switch	切换	切換	切り替え	전환	Basculer	Umschalten	Cambiar	Passa	Przełącz	Переключить	Перемкнути
+System	系统	系統	システム	시스템	Système	System	@	@	System	Система	Система
+TF2	TF2	TF2	TF2	TF2	TF2	TF2	TF2	TF2	TF2	TF2	TF2
+Take the card out and put it back in	请取出存储卡后重新插入	請取出記憶卡後重新插入	カードを抜いて挿し直してください	카드를 뺐다가 다시 끼우세요	Retirez la carte et remettez-la	Karte herausnehmen und wieder einsetzen	Saca la tarjeta y vuelve a insertarla	Estrai la scheda e reinseriscila	Wyjmij kartę i włóż ją ponownie	Извлеките карту и вставьте снова	Вийміть картку та вставте знову
+Text size	文字大小	文字大小	文字サイズ	글자 크기	Taille du texte	Textgröße	Tamaño del texto	Dimensione del testo	Rozmiar tekstu	Размер текста	Розмір тексту
+The image doesn't match its md5 (copy incomplete?). Nothing was changed.	镜像与其 md5 不符（复制不完整？）。未做任何更改。	映像與其 md5 不符（複製不完整？）。未做任何變更。	イメージが md5 と一致しません（コピー未完了?）。何も変更していません。	이미지가 md5와 일치하지 않습니다 (복사가 덜 됨?). 아무것도 바뀌지 않았습니다.	L'image ne correspond pas à son md5 (copie incomplète ?). Rien n'a été modifié.	Image passt nicht zu ihrer md5 (Kopie unvollständig?). Nichts wurde geändert.	La imagen no coincide con su md5 (¿copia incompleta?). No se cambió nada.	L'immagine non corrisponde al suo md5 (copia incompleta?). Nulla è stato modificato.	Obraz nie zgadza się z md5 (niepełna kopia?). Nic nie zmieniono.	Образ не совпадает с md5 (копия не полная?). Ничего не изменено.	Образ не збігається з md5 (копія неповна?). Нічого не змінено.
+Theme colour	主题颜色	主題顏色	テーマカラー	테마 색상	Couleur du thème	Designfarbe	Color del tema	Colore del tema	Kolor motywu	Цвет темы	Колір теми
+Tile: Balance	图块：声道平衡	圖塊：聲道平衡	タイル: バランス	타일: 채널 밸런스	Tuile : équilibre	Kachel: Balance	Mosaico: balance	Riquadro: bilanciamento	Kafelek: balans	Плитка: баланс каналов	Плитка: баланс каналів
+Tile: Crossfade	图块：淡入淡出	圖塊：淡入淡出	タイル: クロスフェード	타일: 크로스페이드	Tuile : fondu enchaîné	Kachel: Überblenden	Mosaico: encadenado	Riquadro: cross-fade	Kafelek: crossfade	Плитка: затухание	Плитка: затухання
+Tile: Digital filter	图块：数字滤波器	圖塊：數位濾波器	タイル: デジタルフィルター	타일: 디지털 필터	Tuile : filtre numérique	Kachel: Digitalfilter	Mosaico: filtro digital	Riquadro: filtro digitale	Kafelek: filtr cyfrowy	Плитка: цифровой фильтр	Плитка: цифровий фільтр
+Tile: Equalizer	图块：均衡器	圖塊：等化器	タイル: イコライザー	타일: 이퀄라이저	Tuile : égaliseur	Kachel: Equalizer	Mosaico: ecualizador	Riquadro: equalizzatore	Kafelek: korektor	Плитка: эквалайзер	Плитка: еквалайзер
+Tile: Gain	图块：增益	圖塊：增益	タイル: ゲイン	타일: 게인	Tuile : gain	Kachel: Gain	Mosaico: ganancia	Riquadro: guadagno	Kafelek: wzmocnienie	Плитка: усиление	Плитка: підсилення
+Tile: Gapless playback	图块：无缝播放	圖塊：無縫播放	タイル: ギャップレス再生	타일: 갭리스 재생	Tuile : lecture sans blanc	Kachel: Lückenlose Wiedergabe	Mosaico: reproducción sin pausas	Riquadro: riproduzione senza pause	Kafelek: odtwarzanie bez przerw	Плитка: без пауз	Плитка: без пауз
+Tile: MSEB	图块：MSEB	圖塊：MSEB	タイル: MSEB	타일: MSEB	Tuile : MSEB	Kachel: MSEB	Mosaico: MSEB	Riquadro: MSEB	Kafelek: MSEB	Плитка: MSEB	Плитка: MSEB
+Tile: NOS	图块：NOS	圖塊：NOS	タイル: NOS	타일: NOS	Tuile : NOS	Kachel: NOS	Mosaico: NOS	Riquadro: NOS	Kafelek: NOS	Плитка: NOS	Плитка: NOS
+Tile: Output	图块：输出	圖塊：輸出	タイル: 出力	타일: 출력	Tuile : sortie	Kachel: Ausgang	Mosaico: salida	Riquadro: uscita	Kafelek: wyjście	Плитка: выход	Плитка: вихід
+Tile: Screen off	图块：熄屏	圖塊：熄屏	タイル: 画面オフ	타일: 화면 끄기	Tuile : écran éteint	Kachel: Bildschirm aus	Mosaico: apagar pantalla	Riquadro: schermo spento	Kafelek: wyłącz ekran	Плитка: выкл. экрана	Плитка: вимк. екрана
+Tile: Sleep timer	图块：睡眠定时	圖塊：睡眠定時	タイル: スリープタイマー	타일: 취침 타이머	Tuile : minuterie	Kachel: Sleep-Timer	Mosaico: temporizador	Riquadro: timer di spegnimento	Kafelek: wyłącznik czasowy	Плитка: таймер сна	Плитка: таймер сну
+Time zone	@	@	@	@	@	@	@	@	@	@	@
+Time zone: %s	时区：%s	時區：%s	タイムゾーン: %s	시간대: %s	Fuseau horaire : %s	Zeitzone: %s	Zona horaria: %s	Fuso orario: %s	Strefa czasowa: %s	Часовой пояс: %s	Часовий пояс: %s
+Track	@	@	@	@	@	@	@	@	@	@	@
+Turn the player off?	关闭播放器？	關閉播放器？	プレーヤーの電源を切りますか?	플레이어를 끌까요?	Éteindre le lecteur ?	Player ausschalten?	¿Apagar el reproductor?	Spegnere il lettore?	Wyłączyć odtwarzacz?	Выключить плеер?	Вимкнути плеєр?
+USB DAC (adb off while on)	USB DAC（开启时 adb 关闭）	USB DAC（開啟時 adb 關閉）	USB DAC（オン中は adb オフ）	USB DAC (켜는 동안 adb 꺼짐)	DAC USB (adb coupé pendant)	USB-DAC (adb aus, solange an)	DAC USB (adb desactivado mientras)	DAC USB (adb spento mentre è attivo)	USB DAC (adb wył. w tym czasie)	USB ЦАП (adb выкл., пока вкл.)	USB ЦАП (adb вимк., поки ввімк.)
+USB DAC feedback	USB DAC feedback	USB DAC feedback	USB DAC feedback	@	@	@	@	@	USB DAC feedback	@	@
+USB cable may now be disconnected	@	@	@	@	@	@	@	@	@	@	@
+USB connected	@	@	@	@	@	@	@	@	@	@	@
+USB device mode	@	@	@	@	@	@	@	@	@	@	@
+Up to 8 tiles. Turn one off first.	最多 8 个图块，请先关闭一个。	最多 8 個圖塊，請先關閉一個。	タイルは最大 8 個です。先に 1 つオフにしてください。	타일은 최대 8개입니다. 먼저 하나를 끄세요.	8 tuiles au maximum. Désactivez-en une d’abord.	Höchstens 8 Kacheln. Zuerst eine ausschalten.	Hasta 8 mosaicos. Desactiva uno primero.	Fino a 8 riquadri. Disattivane prima uno.	Maksymalnie 8 kafelków. Najpierw wyłącz jeden.	Не более 8 плиток. Сначала отключите одну.	Не більше 8 плиток. Спершу вимкніть одну.
+Up to 8.	最多 8 个。	最多 8 個。	最大 8 個。	최대 8개.	8 au maximum.	Höchstens 8.	Hasta 8.	Fino a 8.	Maksymalnie 8.	Не более 8.	Не більше 8.
+Use as USB drive	用作 U 盘	用作隨身碟	USB ドライブとして使う	USB 드라이브로 사용	Utiliser comme clé USB	Als USB-Laufwerk verwenden	Usar como unidad USB	Usa come unità USB	Użyj jako dysk USB	Использовать как USB-накопитель	Використовувати як USB-накопичувач
+Use the cards as a USB drive on the computer? Playback stops until you disconnect.	要在电脑上把卡用作 U 盘吗？断开前播放会停止。	要在電腦上把卡用作隨身碟嗎？中斷連線前播放會停止。	カードをパソコンで USB ドライブとして使いますか? 切断するまで再生は止まります。	카드를 컴퓨터에서 USB 드라이브로 사용할까요? 연결을 해제할 때까지 재생이 멈춥니다.	Utiliser les cartes comme clé USB sur l'ordinateur ? La lecture s'arrête jusqu'à la déconnexion.	Die Karten am Computer als USB-Laufwerk verwenden? Die Wiedergabe stoppt bis zum Trennen.	¿Usar las tarjetas como unidad USB en el ordenador? La reproducción se detiene hasta que desconectes.	Usare le schede come unità USB sul computer? La riproduzione si ferma finché non disconnetti.	Użyć kart jako dysku USB na komputerze? Odtwarzanie zatrzyma się do rozłączenia.	Использовать карты как USB-накопитель на компьютере? Воспроизведение остановится до отключения.	Використовувати картки як USB-накопичувач на комп'ютері? Відтворення зупиниться до від'єднання.
+Volume	音量	音量	音量	볼륨	Volume	Lautstärke	Volumen	Volume	Głośność	Громкость	Гучність
+Volume knob with screen off	熄屏时音量旋钮可用	熄屏時音量旋鈕可用	画面オフ時も音量ノブ有効	화면 꺼짐 시 볼륨 노브	Molette de volume écran éteint	Lautstärkeregler bei aus. Bildschirm	Rueda de volumen con pantalla apagada	Manopola volume a schermo spento	Pokrętło głośności przy wył. ekranie	Регулятор громкости при выкл. экране	Регулятор гучності при вимк. екрані
+When the sleep timer ends	睡眠定时结束时	睡眠定時結束時	スリープタイマー終了時	취침 타이머가 끝나면	À la fin de la minuterie	Wenn der Sleep-Timer endet	Al terminar el temporizador	Al termine del timer	Po upływie wyłącznika czasowego	Когда таймер сна истечёт	Коли таймер сну скінчиться
+not available	不可用	不可用	利用できません	사용할 수 없음	indisponible	nicht verfügbar	no disponible	non disponibile	niedostępne	недоступно	недоступно
+简体中文\n繁體中文\nEnglish\n日本語\n한국어\nFrançais\nDeutsch\nEspañol\nItaliano\nPolski\nРусский\nУкраїнська	简体中文\n繁體中文\nEnglish\n日本語\n한국어\nFrançais\nDeutsch\nEspañol\nItaliano\nPolski\nРусский\nУкраїнська	简体中文\n繁體中文\nEnglish\n日本語\n한국어\nFrançais\nDeutsch\nEspañol\nItaliano\nPolski\nРусский\nУкраїнська	简体中文\n繁體中文\nEnglish\n日本語\n한국어\nFrançais\nDeutsch\nEspañol\nItaliano\nPolski\nРусский\nУкраїнська	简体中文\n繁體中文\nEnglish\n日本語\n한국어\nFrançais\nDeutsch\nEspañol\nItaliano\nPolski\nРусский\nУкраїнська	简体中文\n繁體中文\nEnglish\n日本語\n한국어\nFrançais\nDeutsch\nEspañol\nItaliano\nPolski\nРусский\nУкраїнська	简体中文\n繁體中文\nEnglish\n日本語\n한국어\nFrançais\nDeutsch\nEspañol\nItaliano\nPolski\nРусский\nУкраїнська	简体中文\n繁體中文\n@\n日本語\n한국어\nFrançais\nDeutsch\nEspañol\nItaliano\nPolski\nРусский\nУкраїнська	简体中文\n繁體中文\nEnglish\n日本語\n한국어\nFrançais\nDeutsch\nEspañol\nItaliano\nPolski\nРусский\nУкраїнська	简体中文\n繁體中文\nEnglish\n日本語\n한국어\nFrançais\nDeutsch\nEspañol\nItaliano\nPolski\nРусский\nУкраїнська	简体中文\n繁體中文\nEnglish\n日本語\n한국어\nFrançais\nDeutsch\nEspañol\nItaliano\nPolski\nРусский\nУкраїнська	简体中文\n繁體中文\nEnglish\n日本語\n한국어\nFrançais\nDeutsch\nEspañol\nItaliano\nPolski\nРусский\nУкраїнська
+Output follows the plugged jack	输出跟随插入的接口	輸出跟隨插入的接口	挿したジャックに出力を合わせる	꽂은 단자로 출력 전환	La sortie suit la prise branchée	Ausgang folgt der eingesteckten Buchse	La salida sigue a la toma conectada	L'uscita segue la presa collegata	Wyjście zgodne z podłączonym gniazdem	Выход по подключённому разъёму	Вихід за підключеним роз'ємом
+Presets	@	@	@	@	@	@	@	@	@	@	@
+Save	@	@	@	@	@	@	@	@	@	@	@
+Load	@	@	@	@	@	@	@	@	@	@	@
+Please enter name	@	@	@	@	@	@	@	@	@	@	@
+Do you want to overwrite this setting?	@	@	@	@	@	@	@	@	@	@	@
+Do you want to remove this preset?	@	@	Do you want to remove this preset?	@	@	@	@	@	@	@	@
+Saved	@	@	@	@	@	@	@	@	@	@	@
+Loaded	@	@	@	@	@	@	@	@	@	@	@
+No records	@	@	@	@	@	@	@	@	@	@	@
+Hiby seeds\nOFF	Hiby seeds\n关闭	Hiby seeds\n關閉	Hiby seeds\nオフ	Hiby seeds\nOFF	Hiby seeds\nDésactivé	Hiby seeds\nAUS	Hiby seeds\nApagado	Hiby seeds\nSPENTO	Hiby seeds\nWYŁ	Hiby seeds\nВыкл.	Hiby seeds\nВимкнути
+Couldn't save.	无法保存。	無法儲存。	保存できませんでした。	저장하지 못했습니다.	Impossible d'enregistrer.	Speichern fehlgeschlagen.	No se pudo guardar.	Impossibile salvare.	Nie udało się zapisać.	Не удалось сохранить.	Не вдалося зберегти.
+The update didn't install after 3 tries. Flash it again from Settings > System > CFW update.	更新尝试 3 次后仍未安装。请从“设置 > 系统 > CFW 更新”再次刷写。	更新嘗試 3 次後仍未安裝。請從「設定 > 系統 > CFW 更新」再次刷寫。	アップデートは 3 回試してもインストールされませんでした。設定 > システム > CFW アップデートからもう一度書き込んでください。	업데이트가 3번 시도 후에도 설치되지 않았습니다. 설정 > 시스템 > CFW 업데이트에서 다시 플래시하세요.	La mise à jour ne s'est pas installée après 3 essais. Relancez-la depuis Réglages > Système > Mise à jour CFW.	Das Update wurde nach 3 Versuchen nicht installiert. Erneut über Einstellungen > System > CFW-Update flashen.	La actualización no se instaló tras 3 intentos. Vuelva a instalarla desde Ajustes > Sistema > Actualización CFW.	L'aggiornamento non è stato installato dopo 3 tentativi. Riprova da Impostazioni > Sistema > Aggiornamento CFW.	Aktualizacja nie zainstalowała się po 3 próbach. Wgraj ją ponownie w Ustawienia > System > Aktualizacja CFW.	Обновление не установилось после 3 попыток. Прошейте снова: Настройки > Система > Обновление CFW.	Оновлення не встановилося після 3 спроб. Прошийте знову: Налаштування > Система > Оновлення CFW.
+Overall Temperature	@	@	Overall Temperature	@	@	@	@	@	@	@	@
+Bass extension	@	@	Bass extension	@	@	@	@	@	@	@	@
+Bass texture	@	@	Bass texture	@	@	@	@	@	@	@	@
+Note thickness	@	@	Note thickness	@	@	@	@	@	@	@	@
+Vocals	@	@	Vocals	@	@	@	@	@	@	@	@
+Female overtones	@	@	Female overtones	@	@	@	@	@	@	@	@
+Sibilance LF	@	@	Sibilance LF	@	@	@	@	@	@	@	@
+Sibilance HF	@	@	Sibilance HF	@	@	@	Sibilance HF	@	@	@	@
+Impulse response	@	@	Impulse response	@	@	@	@	@	@	@	@
+Air	@	@	Air	@	Air	@	@	@	@	@	@
+Reset all changes?	@	@	@	@	@	@	@	@	@	@	@
+Exit pre-set tuning mode for manual adjustments	@	@	@	@	@	@	@	@	@	@	@
+MSEB settings	@	@	@	@	@	@	@	@	@	@	@
+Adjustment range	@	@	@	@	@	@	@	@	@	@	@
+Please turn on master switch first	@	@	@	@	@	@	@	@	@	@	@
+temperature_minCool / Bright	冷/清脆	冷/清脆	Cool / Bright	냉/ 맑음	Frais / Clair	Kühl / Hell	Frío / brillante	Fredda/Luminosa	Chłodny / Jasny	Холодная / Яркая	Холодна / Яскрава
+temperature_maxWarm / Dark	暖/暗	暖/暗	Warm / Dark	온/ 어두움	Chaud / Sombre	Warm / Dunkel	Cálido / oscuro	Calda/Scura	Ciepły / Ciemny	Тёплая / Тёмная	Тепла / Темна
+bass_low_minLight	轻快	輕快	Light	경쾌	Léger	Leicht	Ligero	Leggera	Lekkie	Лёгкий	Легкий
+bass_low_maxDeep	深	深	Deep	깊음	Profond	Tief	Profundo	Profonda	Głębokie	Глубокий	Глибокий
+bass_elastic_minFast	清	清	Fast	맑음	Rapide	Schnell	Rápido	Veloce	Szybka	Быстрая	Швидкий
+bass_elastic_maxThumpy	强	強	Thumpy	강함	Bruit sourd	Kraftvoll	Dinámico	Forte	Bębniąca	Ударная	Гулкий
+thickness_minCrisp	薄	薄	Crisp	얇음	Cristallin	Klar	Delgado	Netta	Szorstkie	Воздушная / Лёгкая	Прозора
+thickness_maxThick	厚	厚	Thick	두꺼움	Épais	Schwer	Grueso	Spesso	Grube	Плотная / Густая	Густа
+voice_minRecessed / Crisp	靠后	靠後	Recessed / Crisp	뒷측	Encastré / Cristallin	Tief / Klar	Bajo/nítido	Sospensione/Netto	Wycofane / Szorstkie	Дальний план	Віддалити
+voice_maxForward / Radio Edit	突出	突出	Forward / Radio Edit	돌출	Transférer / Édition Radio	Vorwärts / Radio Edit	Adelante / Editar radio	Modifica avanzamento/radio	Wyeksponowane / Radio	Первый план	Приблизити
+woman_voice_minDetox	解毒	解毒	Detox	해독	Détox	Klar	Detox	Detox	Detox	Приглушённый	Приглушений
+woman_voice_maxVivid	加毒	加毒	Vivid	가독	Vif	Lebhaft	Vívido	Vivido	Jaskrawe	Яркий / Живой	Яскравий
+tooth_bass_minSoft	柔和	柔和	Soft	소프트	Mou	Sanft	Suave	soft	Miękkie	Мягкие	М'які
+tooth_bass_maxCrisp	清脆	清脆	Crisp	맑음	Cristallin	Klar	Nítido	Netto	Szorstkie	Жёсткие	Жорсткі
+tooth_treble_minSoft	柔和	柔和	Soft	소프트	Mou	Sanft	Suave	Soft	Miękkie	Мягкие	М'які
+tooth_treble_maxCrisp	清脆	清脆	Crisp	맑음	Cristallin	Klar	Nítido	Netto	Szorstkie	Жёсткие	Жорсткі
+instrument_minSlow / Musical	慢/弹	慢/彈	Slow / Musical	느림/탄력	Lent / Musical	Langsam / Musical	Lento / musical	Lento/Musicale	Wolna / Muzyczna	Медленный	Плавний / Музикальний
+instrument_maxFast / Hard	快/硬	快/硬	Fast / Hard	빠름/하드	Rapide / Difficile	Schnell / Stark	Rápido / difícil	Veloce/difficile	Szybka / Twarda	Быстрый	Швидкий / Чіткий
+air_minSoft	柔和	柔和	Soft	소프트	Mou	Sanft	Suave	Soft	Miękkie	Студия	М'який
+air_maxCrisp	清脆	清脆	Crisp	맑음	Cristallin	Klar	Nítido	Netto	Szorstkie	Концертный зал	Різкий
+Drop down\nPull up	@\n@	@\n@	@\n@	@\n@	@\n@	@\n@	@\n@	@\n@	@\n@	@\n@	@\n@
+Playing screen	播放界面	播放介面	再生画面	재생 화면	Écran de lecture	Wiedergabeansicht	Pantalla de reproducción	Schermata di riproduzione	Ekran odtwarzania	Экран воспроизведения	Екран відтворення
+Record\nCassette	黑胶唱片\n磁带	黑膠唱片\n卡帶	レコード\nカセット	레코드\n카세트	Vinyle\nCassette	Schallplatte\nKassette	Vinilo\nCasete	Vinile\nCassetta	Płyta\nKaseta	Пластинка\nКассета	Платівка\nКасета
+Nothing plugged in	未插入耳机	未插入耳機	イヤホンが接続されていません	연결된 이어폰이 없습니다	Rien de branché	Nichts angeschlossen	Nada conectado	Niente collegato	Nic nie podłączono	Ничего не подключено	Нічого не під'єднано
+Album Artist	@	@	@	@	@	@	@	@	@	@	@
+Album Artist tab	专辑歌手标签页	專輯歌手標籤頁	アルバムアーティストタブ	앨범 아티스트 탭	Onglet Artiste de l'album	Reiter Album Künstler	Pestaña Artista de un album	Scheda Artista dell'album	Karta Album artysty	Вкладка «Исполнитель»	Вкладка «виконавець альбому»
+Format	@	@	@	@	Format	Format	Format	Format	Format	@	@
+Format tab	格式标签页	格式標籤頁	フォーマットタブ	체재 탭	Onglet Format	Reiter Format	Pestaña Format	Scheda Format	Karta Format	Вкладка «Формат»	Вкладка «Формат»
+Favorites	@	@	@	@	@	@	@	@	@	@	@
+Most played	@	@	@	@	@	@	@	@	@	@	@
+Remove from My Favorites?	@	@	@	@	@	@	@	@	@	@	@
+Added to My Favorites	@	@	@	@	@	@	@	@	@	@	@
+%d formats	%d 种格式	%d 種格式	%d フォーマット	형식 %d개	%d formats	%d Formate	%d formatos	%d formati	Formaty: %d	Форматов: %d	Форматів: %d

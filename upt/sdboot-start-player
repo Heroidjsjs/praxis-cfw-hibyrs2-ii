@@ -1,0 +1,28 @@
+#!/bin/sh
+# /etc/sdboot/start — boot.sh runs it from rcS once S10..S21 are done (mdev, modules, logo, /data).
+# Starts the remaining init scripts except HiBy's player (S92), mounts the cards (TF1, TF2, USB disks; stock does that
+# in hiby_player), then rs2player under its supervisor. Logs on internal storage only: nothing is written to a card.
+D=${SDBOOT_DIR:-/etc/sdboot}
+INITD=${SDBOOT_INITD:-/etc/init.d}
+ADBON=${SDBOOT_ADBON:-/usr/bin/adbon}
+STATE=${SDBOOT_STATE:-/usr/data/sdboot}
+FLAG=${CFW_FLAG:-/tmp/rs2cfw}
+: > "$FLAG"                                                # the CFW runs (usb_dev_mass_storage.sh guard)
+for i in "$INITD"/S??*; do
+    [ -f "$i" ] || continue
+    # S43: HiBy's Wi-Fi MAC setup waits 3 s for a wlan0 the RS2 II doesn't have (3 of the CFW's 7 s to the player)
+    case "${i##*/}" in S0*|S1*|S20*|S21*|S43wifi*|S92*) continue ;; esac
+    case "$i" in
+        *.sh) ( trap - INT QUIT TSTP; set start; . "$i" ) ;;
+        *) "$i" start ;;
+    esac
+done
+# Stock's About-page taps (test mode) create / remove /usr/data/disableadb, and the adb script it shares with the
+# CFW refuses to start while it exists: one tap in stock and the CFW comes up without adb (seen on the device). adb is
+# the CFW's bring-up link (and comes back after the USB DAC / drive modes), so the CFW drops the flag.
+rm -f "${SDBOOT_DISABLEADB:-/usr/data/disableadb}"
+[ -x "$ADBON" ] && "$ADBON" >/dev/null 2>&1               # adb on
+cards=$("$D/cards" 2>&1)
+echo "$cards" | sed "s/^/$(date '+%Y-%m-%d %H:%M:%S') /" >> "$STATE/log"
+"$D/run-player" </dev/null >/dev/null 2>&1 &
+exit 0

@@ -1,0 +1,38 @@
+#!/bin/sh
+# /etc/sdboot/run-player — supervise rs2player.
+# exit 43 reboot, 44 power off: the cards are unmounted first (sync, then a clean umount of each; one still busy is
+# left to init's own "umount -a -r"), so no card is mid-write when it loses the kernel.
+# Anything else (42 "Stock firmware", quit, crash, missing binary) -> the stock firmware for one boot:
+# /data/sdboot/next=stock, which boot.sh reads and deletes. The boot after that is the CFW again.
+# HiBy's player can't be started in place: at startup its display driver (sa_hgl_dma) allocates 8 MB of contiguous
+# memory (order 11), which only a fresh boot has; after rs2player ran it fails and the screen stays frozen.
+PLAYER=${RS2PLAYER:-/usr/bin/rs2player}
+# player updates go to internal storage (Settings > System > CFW update, or adb); delete it to fall back to the flash's
+OVERRIDE=${RS2PLAYER_OVERRIDE:-/usr/data/rs2player.override}
+[ -z "$RS2PLAYER" ] && [ -x "$OVERRIDE" ] && PLAYER=$OVERRIDE
+STOCK=${STOCK_PLAYER:-/usr/bin/hiby_player.sh}
+LOG=${RS2PLAYER_LOG:-/tmp/rs2player.log}
+STATE=${SDBOOT_STATE:-/usr/data/sdboot}
+MOUNTS=${CARDCTL_MOUNTS:-/proc/mounts}
+CARDCTL=${CARDS_CARDCTL:-/usr/bin/cardctl.sh}
+MNT=${CARDS_MNT:-/usr/data/mnt}
+rc=127
+if [ -x "$PLAYER" ]; then
+    "$PLAYER" >> "$LOG" 2>&1
+    rc=$?
+fi
+echo "rs2player exited $rc" >> "$LOG"
+echo "$(date '+%Y-%m-%d %H:%M:%S') rs2player exited $rc" >> "$STATE/log"
+[ "$rc" = 43 ] || [ "$rc" = 44 ] || tail -n 60 "$LOG" > "$STATE/player.log" 2>/dev/null   # why it went to stock
+sync
+for m in $(awk -v p="$MNT/" 'index($2, p) == 1 { print $2 }' "$MOUNTS" | sort -r); do   # udisk_0/disk_N before udisk_0
+    "$CARDCTL" umount "$m" >/dev/null 2>&1 || echo "$(date '+%Y-%m-%d %H:%M:%S') $m busy at shutdown" >> "$STATE/log"
+done
+sync
+[ "$rc" = 43 ] && exec reboot
+[ "$rc" = 44 ] && exec poweroff
+if echo stock > "$STATE/next" 2>/dev/null; then
+    sync
+    exec reboot
+fi
+exec "$STOCK"   # internal storage not writable: last resort (may start without a display, see above)

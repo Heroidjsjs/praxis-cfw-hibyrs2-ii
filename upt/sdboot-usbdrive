@@ -1,0 +1,134 @@
+#!/bin/sh
+# /etc/sdboot/usbdrive on | off — the cards as a USB drive on a computer (stock "USB device mode: Storage").
+# Stock hands the card to its gadget while the card is still mounted on the player (seen on the device: lun.0/file =
+# /dev/mmcblk0 with sd_0 mounted): two systems writing one FAT. Here each card is unmounted first (cardctl umount:
+# sync, clean umount, never lazy); a busy card puts back the ones already unmounted and nothing is exported (exit 4).
+# The computer gets the whole card (/dev/mmcblkN: its partition table, as stock), one LUN per card, removable.
+# The UDC takes one gadget: adb goes while the drive is on and comes back after (as /etc/sdboot/usbdac).
+# Stock's adb script unmounts configfs on stop and refuses to start while it is mounted: so configfs is mounted here
+# after adb stop, and the gadget is taken down and configfs unmounted before adb start.
+# $STATE lists what was exported; while it exists /etc/sdboot/cards mounts nothing (a card is the computer's).
+# off: unbind, then each card that is still in its slot is checked and mounted again (cardctl mount: read-only checks;
+# a card the computer left dirty mounts read-only, as at boot).
+# exit: 0 ok · 3 no card · 4 a card is busy · 5 the gadget could not be made or the USB controller refused it · 6 already on · 64 usage
+ADB=${USBDRIVE_ADB:-/etc/init.d/adb/S440adb}
+CARDCTL=${USBDRIVE_CARDCTL:-/usr/bin/cardctl.sh}
+CFS=${USBDRIVE_CONFIGFS:-/sys/kernel/config}
+G=$CFS/usb_gadget/rs2drive
+UDCS=${USBDRIVE_UDC_DIR:-/sys/class/udc}
+MOUNTS=${CARDCTL_MOUNTS:-/proc/mounts}
+STATE=${USBDRIVE_STATE:-/tmp/rs2usbdrive}
+TF1=${CARDS_TF1:-/usr/data/mnt/sd_0}
+TF2=${CARDS_TF2:-/usr/data/mnt/sd_1}
+
+at() { awk -v m="$1" '$2 == m { print $1; exit }' "$MOUNTS"; }
+
+# A gadget swapped in while the cable stays in is not always seen: on the device stock's swaps (adb <-> storage) left
+# the UDC "powered" / "suspended" and the Mac never enumerated the drive. Pull-up off and on = a replug for the host.
+reconnect() {
+    s=$UDCS/$1/soft_connect
+    [ -e "$s" ] || return 0
+    echo disconnect > "$s" 2>/dev/null; usleep 300000; echo connect > "$s" 2>/dev/null
+}
+
+remount() {   # lines "SLOT DISK DEV DIR": each card still in its slot goes back
+    while read -r s disk dev dir; do
+        [ -n "$s" ] || continue
+        [ "$("$CARDCTL" slot "$s" 2>/dev/null)" = "$dev" ] || { echo "usbdrive: $s out"; continue; }
+        [ -n "$(at "$dir")" ] && continue
+        out=$("$CARDCTL" mount "$dev" "$dir"); rc=$?
+        if [ $rc = 0 ]; then echo "usbdrive: $s $dev at $dir ($out)"; else echo "usbdrive: $s $dev not mounted (cardctl exit $rc)"; fi
+    done
+}
+
+unbind() {
+    [ -d "$G" ] || return 0
+    echo "" > "$G/UDC" 2>/dev/null
+    for l in "$G"/configs/c.1/mass_storage.*; do [ -L "$l" ] && rm -f "$l"; done
+    for f in "$G"/functions/mass_storage.*/lun.0/file; do [ -e "$f" ] && echo "" > "$f" 2>/dev/null; done
+}
+
+teardown() {   # the gadget out of configfs (stock S440adb's order), configfs unmounted: adb can start again
+    unbind
+    if [ -d "$G" ]; then
+        rmdir "$G"/configs/c.1/strings/0x409 "$G"/configs/c.1 "$G"/functions/mass_storage.* "$G"/strings/0x409 "$G" 2>/dev/null
+    fi
+    awk -v m="$CFS" '$2 == m && $3 == "configfs" { f = 1 } END { exit !f }' "$MOUNTS" && umount "$CFS"
+}
+
+refused() {    # exit 5: everything as it was before on
+    echo "usbdrive: $1" >&2
+    teardown
+    rm -f "$STATE"
+    printf '%s' "$rows" | remount >&2
+    "$ADB" start >/dev/null 2>&1
+    exit 5
+}
+
+case "${1:-}" in
+    on)
+        [ -e "$STATE" ] && { echo "usbdrive: already on" >&2; exit 6; }
+        rows=
+        for s in TF1 TF2; do
+            dev=$("$CARDCTL" slot "$s" 2>/dev/null) || continue
+            dir=$TF1; [ $s = TF2 ] && dir=$TF2
+            case "$dev" in *[0-9]p[0-9]*) disk=${dev%p*} ;; *) disk=$dev ;; esac
+            [ -e "$disk" ] || disk=$dev
+            rows="$rows$s $disk $dev $dir
+"
+        done
+        [ -n "$rows" ] || { echo "usbdrive: no card" >&2; exit 3; }
+        done=
+        while read -r s disk dev dir; do
+            [ -n "$s" ] || continue
+            [ -n "$(at "$dir")" ] || continue
+            if ! "$CARDCTL" umount "$dir"; then
+                echo "usbdrive: $s busy" >&2
+                printf '%s' "$done" | remount >&2
+                exit 4
+            fi
+            done="$done$s $disk $dev $dir
+"
+        done <<EOF
+$rows
+EOF
+        printf '%s' "$rows" > "$STATE"                   # from here on, cards keeps its hands off
+        "$ADB" stop >/dev/null 2>&1
+        awk -v m="$CFS" '$2 == m && $3 == "configfs" { f = 1 } END { exit !f }' "$MOUNTS" ||
+            mount -t configfs none "$CFS"
+        [ -d "$G" ] || mkdir "$G" 2>/dev/null || refused "no configfs gadget ($G)"
+        mkdir -p "$G/strings/0x409" "$G/configs/c.1/strings/0x409"
+        echo 0x32BB > "$G/idVendor"; echo 0x0004 > "$G/idProduct"          # stock's (config.json vid / dac_pid)
+        echo 0x0200 > "$G/bcdUSB"; echo 0x0100 > "$G/bcdDevice"
+        echo HiBy > "$G/strings/0x409/manufacturer"; echo RS2II > "$G/strings/0x409/product"
+        echo 500 > "$G/configs/c.1/MaxPower"; echo storage > "$G/configs/c.1/strings/0x409/configuration"
+        unbind
+        n=0
+        while read -r s disk dev dir; do
+            [ -n "$s" ] || continue
+            f=$G/functions/mass_storage.$n
+            mkdir -p "$f/lun.0"                              # configfs makes lun.0 with the function
+            echo 1 > "$f/lun.0/removable"; echo 0 > "$f/lun.0/ro"; echo 0 > "$f/lun.0/cdrom"
+            echo "$disk" > "$f/lun.0/file"
+            ln -s "$f" "$G/configs/c.1/mass_storage.$n"
+            n=$((n + 1))
+        done <<EOF
+$rows
+EOF
+        udc=$(ls "$UDCS" 2>/dev/null | head -n 1)
+        [ -n "$udc" ] && echo "$udc" > "$G/UDC" 2>/dev/null || refused "USB controller ${udc:-missing}: gadget refused"
+        reconnect "$udc"
+        printf '%s' "$rows" | while read -r s disk dev dir; do echo "usbdrive: $s $disk on the computer"; done
+        exit 0 ;;
+    off)
+        [ -e "$STATE" ] || { echo "usbdrive: not on"; exit 0; }
+        teardown
+        rows=$(cat "$STATE")
+        rm -f "$STATE"
+        printf '%s\n' "$rows" | remount
+        "$ADB" start >/dev/null 2>&1
+        udc=$(ls "$UDCS" 2>/dev/null | head -n 1)            # adbd binds its gadget a moment later: then a replug
+        [ -n "$udc" ] && ( sleep 3; reconnect "$udc" ) </dev/null >/dev/null 2>&1 &
+        exit 0 ;;
+esac
+echo "usage: $0 on | off" >&2; exit 64

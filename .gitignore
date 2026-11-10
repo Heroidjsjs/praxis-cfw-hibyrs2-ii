@@ -1,0 +1,13 @@
+# built, fetched, or taken from your own stock firmware: never committed
+out/
+player/out/
+player/src/
+player/stock_data.h
+player/lang.tsv
+player/mseb_ref/msebref
+__pycache__/
+*.upt
+*.squashfs
+xImage
+stock/
+.DS_Store

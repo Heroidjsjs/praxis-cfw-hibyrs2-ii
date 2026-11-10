@@ -1,0 +1,61 @@
+#!/bin/sh
+# /etc/sdboot/cards — bring sd_0 in line with slot TF1, sd_1 with slot TF2 and udisk_0 with the USB disks (OTG).
+# Run at boot and by rs2player whenever the set of mmc / sd block devices changes (card or USB disk in or out).
+# Stock does this in hiby_player: it maps a card to its slot by SD controller (/sys/class/block/mmcblkN ->
+# md_ingenic,mmc.0|1, reversed on the RS2 II) and asks sys_server to mount it; the CFW doesn't run hiby_player.
+# Same mapping here (cardctl slot), same policy for every card (cardctl mount: read-only checks, never formats).
+# For each slot:
+#   card in, mount point free   -> mount (a card the kernel misread at power-on fails here; a re-seat brings it back)
+#   mounted, card gone          -> lazy detach (the card is already out; nothing can be flushed to it)
+#   mounted, another device node (pulled and reinserted under a new number) -> detach, mount the new one
+MOUNTS=${CARDCTL_MOUNTS:-/proc/mounts}
+CARDCTL=${CARDS_CARDCTL:-/usr/bin/cardctl.sh}
+TF1=${CARDS_TF1:-/usr/data/mnt/sd_0}
+TF2=${CARDS_TF2:-/usr/data/mnt/sd_1}
+UDISK=${CARDS_UDISK:-/usr/data/mnt/udisk_0}
+USBDRIVE=${USBDRIVE_STATE:-/tmp/rs2usbdrive}
+# the cards are a USB drive on a computer (/etc/sdboot/usbdrive): mounting one here would put two systems on one card
+[ -e "$USBDRIVE" ] && { echo "cards: the cards are on a computer (USB drive): nothing mounted"; exit 0; }
+
+# USB disks, as stock (hiby_player @0x72dec0): every volume at $UDISK/disk_N, N the first free of 1..12; a volume
+# already mounted keeps its place. Gone -> lazy detach and the empty mount point removed (stock: rmdir udisk_0/*).
+usb() {
+    vols=$("$CARDCTL" usb) || vols=
+    rows=$(awk -v u="$UDISK/" 'index($2, u) == 1 { print $1, $2 }' "$MOUNTS")
+    while read -r d m; do
+        [ -n "$d" ] || continue
+        case " $(echo $vols) " in *" $d "*) continue ;; esac
+        "$CARDCTL" gone "$m"; rmdir "$m" 2>/dev/null
+        echo "cards: USB $d out, $m detached"
+    done <<EOF
+$rows
+EOF
+    for v in $vols; do
+        [ -n "$(awk -v d="$v" '$1 == d { print $2; exit }' "$MOUNTS")" ] && continue
+        k=1
+        while [ $k -le 12 ] && [ -n "$(awk -v m="$UDISK/disk_$k" '$2 == m { print 1; exit }' "$MOUNTS")" ]; do k=$((k + 1)); done
+        [ $k -le 12 ] || break
+        out=$("$CARDCTL" mount "$v" "$UDISK/disk_$k"); rc=$?
+        if [ $rc = 0 ]; then echo "cards: USB $v at $UDISK/disk_$k ($out)"
+        else rmdir "$UDISK/disk_$k" 2>/dev/null; echo "cards: USB $v not mounted (cardctl exit $rc)"; fi
+    done
+}
+
+slot() {   # slot NAME DIR
+    cur=$(awk -v m="$2" '$2 == m { print $1; exit }' "$MOUNTS")
+    dev=$("$CARDCTL" slot "$1") || dev=
+    # same node name and still readable: in place (a quick re-seat brings the name back on a dead mount: I/O errors)
+    [ -n "$cur" ] && [ "$cur" = "$dev" ] && ls "$2" >/dev/null 2>&1 && { echo "cards: $1 $dev already at $2"; return; }
+    if [ -n "$cur" ]; then
+        "$CARDCTL" gone "$2"
+        echo "cards: $1 $cur out, $2 detached"
+    fi
+    [ -n "$dev" ] || { echo "cards: no card in $1"; return; }
+    out=$("$CARDCTL" mount "$dev" "$2"); rc=$?
+    if [ $rc = 0 ]; then echo "cards: $1 $dev at $2 ($out)"; else echo "cards: $1 $dev not mounted (cardctl exit $rc)"; fi
+}
+
+slot TF1 "$TF1"
+slot TF2 "$TF2"
+usb
+exit 0
