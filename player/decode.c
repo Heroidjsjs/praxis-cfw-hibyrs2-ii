@@ -22,16 +22,22 @@ static const char *ext(const char *p) {
 }
 
 static const char *const DR_EXT[] = {".flac", ".wav", ".aif", ".aiff", ".mp3", NULL};
-static const char *const FF_EXT[] = {".ape", ".m4a", ".aac", ".wma", ".ogg", ".oga", ".opus", ".wv", ".tta", ".mka", NULL};
+static const char *const FF_EXT[] = {".ape", ".m4a", ".aac", ".wma", ".ogg", ".oga", ".opus", ".wv", ".tta", ".mka",
+                                     NULL};
 static int in(const char *e, const char *const *l) { for (; *l; l++) if (!strcasecmp(e, *l)) return 1; return 0; }
+
+int dec_is_cue(const char *n) {
+    size_t l = strlen(n);
+    return l > 4 && (!strcasecmp(n + l - 4, ".cue") || !strcasecmp(n + l - 4, ".iso"));
+}
 
 int dec_playable(const char *name) {
     const char *e = ext(name);
-    return name[0] != '.' && (in(e, DR_EXT) || in(e, FF_EXT) || !strcasecmp(e, ".dsf") || !strcasecmp(e, ".dff") || !strcasecmp(e, ".iso") ||
-                              !strcasecmp(e, ".cue"));
+    return name[0] != '.' && (in(e, DR_EXT) || in(e, FF_EXT) || !strcasecmp(e, ".dsf") || !strcasecmp(e, ".dff") ||
+                              !strcasecmp(e, ".iso") || !strcasecmp(e, ".cue"));
 }
 
-static void cpy(char *dst, const char *src, size_t n) { snprintf(dst, 256 < n ? 256 : n, "%s", src ? src : ""); }
+static void cpy(char *dst, const char *src, size_t n) { snprintf(dst, n, "%s", src ? src : ""); }
 
 /* ---------------- dr_libs ---------------- */
 typedef struct { drflac *f; drwav w; drmp3 m; int32_t tmp[DEC_CHUNK * 8]; int16_t s16[DEC_CHUNK * 8]; } dr_t;
@@ -45,7 +51,7 @@ static void tag(const char *c, unsigned len, const char *key, char *dst) {
     }
 }
 
-void dec_rg_tag(dec_t *d, const char *key, const char *val) {
+static void dec_rg_tag(dec_t *d, const char *key, const char *val) {
     static const char *const k[4] = {"REPLAYGAIN_TRACK_GAIN", "REPLAYGAIN_TRACK_PEAK", "REPLAYGAIN_ALBUM_GAIN",
                                      "REPLAYGAIN_ALBUM_PEAK"};
     for (int i = 0; i < 4; i++) {
@@ -82,20 +88,21 @@ static void on_meta(void *ud, drflac_metadata *m) {
 
 static int dr_open(dec_t *d, const char *path) {
     dr_t *x = calloc(1, sizeof *x);
+    if (!x) return -1;                                 /* out of memory */
     const char *e = ext(path);
     d->h = x;
     if (!strcasecmp(e, ".flac")) {
         if (!(x->f = drflac_open_file_with_metadata(path, on_meta, d, NULL))) return -1;
-        d->kind = 1; d->rate = x->f->sampleRate; d->ch = x->f->channels; d->bits = x->f->bitsPerSample;
+        d->kind = K_FLAC; d->rate = x->f->sampleRate; d->ch = x->f->channels; d->bits = x->f->bitsPerSample;
         d->total = x->f->totalPCMFrameCount; strcpy(d->codec, "FLAC");
     } else if (!strcasecmp(e, ".mp3")) {
         if (!drmp3_init_file(&x->m, path, NULL)) return -1;
-        d->kind = 3; d->rate = x->m.sampleRate; d->ch = x->m.channels; d->bits = 0;
+        d->kind = K_MP3; d->rate = x->m.sampleRate; d->ch = x->m.channels; d->bits = 0;
         d->total = drmp3_get_pcm_frame_count(&x->m); strcpy(d->codec, "MP3");
         drmp3_seek_to_pcm_frame(&x->m, 0);
     } else {                                     /* .wav .aif .aiff: dr_wav detects the container */
         if (!drwav_init_file(&x->w, path, NULL)) return -1;
-        d->kind = 2; d->rate = x->w.sampleRate; d->ch = x->w.channels; d->bits = x->w.bitsPerSample;
+        d->kind = K_WAV; d->rate = x->w.sampleRate; d->ch = x->w.channels; d->bits = x->w.bitsPerSample;
         d->total = x->w.totalPCMFrameCount;
         strcpy(d->codec, x->w.container == drwav_container_aiff ? "AIFF" : "WAV");
     }
@@ -105,9 +112,9 @@ static int dr_open(dec_t *d, const char *path) {
 static unsigned dr_read(dec_t *d, unsigned frames, int32_t *out) {
     dr_t *x = d->h;
     uint64_t n = 0;
-    if (d->kind == 1) n = drflac_read_pcm_frames_s32(x->f, frames, x->tmp);
-    if (d->kind == 2) n = drwav_read_pcm_frames_s32(&x->w, frames, x->tmp);
-    if (d->kind == 3) {
+    if (d->kind == K_FLAC) n = drflac_read_pcm_frames_s32(x->f, frames, x->tmp);
+    if (d->kind == K_WAV) n = drwav_read_pcm_frames_s32(&x->w, frames, x->tmp);
+    if (d->kind == K_MP3) {
         n = drmp3_read_pcm_frames_s16(&x->m, frames, x->s16);
         for (uint64_t i = 0; i < n * d->ch; i++) x->tmp[i] = (int32_t)((uint32_t)(uint16_t)x->s16[i] << 16);
     }
@@ -149,7 +156,8 @@ static int32_t ff_sample(const AVFrame *f, int ch, int i) {   /* integer formats
 
 static int ff_open(dec_t *d, const char *path) {
     ff_t *x = calloc(1, sizeof *x);
-    d->h = x; d->kind = 4;
+    if (!x) return -1;
+    d->h = x; d->kind = K_FF;
     av_log_set_level(AV_LOG_ERROR);
     if (avformat_open_input(&x->fc, path, NULL, NULL) < 0) return -1;
     if (avformat_find_stream_info(x->fc, NULL) < 0) return -1;
@@ -161,6 +169,7 @@ static int ff_open(dec_t *d, const char *path) {
         avcodec_open2(x->cc, c, NULL) < 0)
         return -1;
     x->pkt = av_packet_alloc(); x->fr = av_frame_alloc();
+    if (!x->pkt || !x->fr) return -1;              /* out of memory: no decoder (the caller's close frees) */
     d->rate = (unsigned)x->cc->sample_rate; d->ch = (unsigned)x->cc->ch_layout.nb_channels;
     int fmt = av_get_packed_sample_fmt(x->cc->sample_fmt);
     int coded = st->codecpar->bits_per_coded_sample;   /* WavPack: raw 0, coded 24 */
@@ -185,8 +194,8 @@ static int ff_open(dec_t *d, const char *path) {
         for (AVDictionaryEntry *t = NULL; (t = av_dict_get(md, "REPLAYGAIN_", t, AV_DICT_IGNORE_SUFFIX));)
             dec_rg_tag(d, t->key, t->value);
         static const char *const ly[2] = {"lyrics", "UNSYNCEDLYRICS"};   /* ID3 USLT -> "lyrics-eng" */
-        for (int k = 0; k < 2 && !d->lyrics[0]; k++) {
-            AVDictionaryEntry *t = av_dict_get(md, ly[k], NULL, AV_DICT_IGNORE_SUFFIX);
+        for (int j = 0; j < 2 && !d->lyrics[0]; j++) {
+            AVDictionaryEntry *t = av_dict_get(md, ly[j], NULL, AV_DICT_IGNORE_SUFFIX);
             if (t) snprintf(d->lyrics, sizeof d->lyrics, "%s", t->value);
         }
     }
@@ -208,7 +217,11 @@ static int ff_fill(dec_t *d) {   /* decode the next frame into x->buf; 0 at end 
         }
         if (r < 0) return 0;
         unsigned nb = (unsigned)x->fr->nb_samples, skip = 0;
-        if (nb > x->cap) { x->cap = nb; x->buf = realloc(x->buf, (size_t)nb * 8); }
+        if (nb > x->cap) {                             /* out of memory: the old buffer stays, the stream ends */
+            void *nbuf = realloc(x->buf, (size_t)nb * 8);
+            if (!nbuf) return 0;
+            x->buf = nbuf; x->cap = nb;
+        }
         if (x->target >= 0) {
             int64_t ts = x->fr->best_effort_timestamp;
             if (ts != AV_NOPTS_VALUE) {
@@ -261,6 +274,8 @@ typedef struct {
 } dsd_t;
 
 static unsigned dop_marker;          /* alternates 0x05 / 0xFA across frames and tracks */
+/* markers alternate */
+static inline unsigned dop_next(void) { return dop_marker = dop_marker == 0x05 ? 0xFA : 0x05; }
 
 static uint8_t rev8(uint8_t b) {
     b = (uint8_t)((b & 0xF0) >> 4 | (b & 0x0F) << 4);
@@ -279,7 +294,8 @@ static int dsd_rate(dec_t *d, uint64_t fs) {
 
 static int dsf_open(dec_t *d, const char *path) {
     dsd_t *x = calloc(1, sizeof *x);
-    d->h = x; d->kind = 5;
+    if (!x) return -1;
+    d->h = x; d->kind = K_DSF;
     uint8_t h[92];
     if (!(x->f = fopen(path, "rb")) || fread(h, 1, 92, x->f) != 92) return -1;
     if (memcmp(h, "DSD ", 4) || memcmp(h + 28, "fmt ", 4)) return -1;
@@ -288,11 +304,13 @@ static int dsf_open(dec_t *d, const char *path) {
     x->nch = (unsigned)le(h + 52, 4);
     unsigned bps = (unsigned)le(h + 60, 4);
     x->blk = (unsigned)le(h + 72, 4);
-    if (!x->nch || x->nch > 6 || !x->blk || x->blk % 2 || (bps != 1 && bps != 8) || dsd_rate(d, le(h + 56, 4))) return -1;
+    if (!x->nch || x->nch > 6 || !x->blk || x->blk % 2 || (bps != 1 && bps != 8) || dsd_rate(d, le(h + 56, 4)))
+        return -1;
     x->lsb = bps == 1;
     x->frames = le(h + 64, 8) / 16;
     x->data = 92;
     x->buf = malloc((size_t)x->blk * x->nch);
+    if (!x->buf) return -1;
     x->loaded = -1;
     d->ch = x->nch; d->total = x->frames;
     snprintf(d->codec, sizeof d->codec, "DSF");
@@ -301,7 +319,8 @@ static int dsf_open(dec_t *d, const char *path) {
 
 static int dff_open(dec_t *d, const char *path) {
     dsd_t *x = calloc(1, sizeof *x);
-    d->h = x; d->kind = 6;
+    if (!x) return -1;
+    d->h = x; d->kind = K_DFF;
     uint8_t h[16];
     if (!(x->f = fopen(path, "rb")) || fread(h, 1, 16, x->f) != 16 || memcmp(h, "FRM8", 4) || memcmp(h + 12, "DSD ", 4))
         return -1;
@@ -334,17 +353,20 @@ static int dff_open(dec_t *d, const char *path) {
     if (dst || !x->data || !x->nch || x->nch > 6 || dsd_rate(d, fs)) return -1;   /* ponytail: no DST decoder */
     x->frames = size / x->nch / 2;
     x->buf = malloc((size_t)DEC_CHUNK * 2 * x->nch);
+    if (!x->buf) return -1;
     d->ch = x->nch; d->total = x->frames;
     snprintf(d->codec, sizeof d->codec, "DFF");
     fseeko(x->f, (off_t)x->data, SEEK_SET);
     return 0;
 }
 
-static int32_t dop(uint8_t a, uint8_t b, unsigned m) { return (int32_t)(m << 24 | (unsigned)a << 16 | (unsigned)b << 8); }
+static int32_t dop(uint8_t a, uint8_t b, unsigned m) {
+    return (int32_t)(m << 24 | (unsigned)a << 16 | (unsigned)b << 8);
+}
 
 void dec_dop_silence(int32_t *out, unsigned frames) {   /* DSD idle (0x69) in DoP, markers continuing the stream's */
     for (unsigned i = 0; i < frames; i++) {
-        unsigned m = dop_marker = dop_marker == 0x05 ? 0xFA : 0x05;
+        unsigned m = dop_next();
         out[2 * i] = out[2 * i + 1] = dop(0x69, 0x69, m);
     }
 }
@@ -353,11 +375,11 @@ static unsigned dsd_read(dec_t *d, unsigned frames, int32_t *out) {
     dsd_t *x = d->h;
     if (frames > x->frames - x->pos) frames = (unsigned)(x->frames - x->pos);
     unsigned r = x->nch > 1;
-    if (d->kind == 6) {
+    if (d->kind == K_DFF) {
         frames = (unsigned)fread(x->buf, 2 * x->nch, frames, x->f);
         for (unsigned i = 0; i < frames; i++) {
             const uint8_t *p = x->buf + (size_t)i * 2 * x->nch;   /* c0b0 c1b0 .. c0b1 c1b1 .. */
-            unsigned m = dop_marker = dop_marker == 0x05 ? 0xFA : 0x05;
+            unsigned m = dop_next();
             out[2 * i] = dop(p[0], p[x->nch], m);
             out[2 * i + 1] = dop(p[r], p[x->nch + r], m);
         }
@@ -380,7 +402,7 @@ static unsigned dsd_read(dec_t *d, unsigned frames, int32_t *out) {
             const uint8_t *p = x->buf + o, *q = x->buf + r * x->blk + o;
             uint8_t a = p[0], b = p[1], c = q[0], e = q[1];
             if (t) { a = t[a]; b = t[b]; c = t[c]; e = t[e]; }
-            unsigned m = dop_marker = dop_marker == 0x05 ? 0xFA : 0x05;
+            unsigned m = dop_next();
             out[2 * i] = dop(a, b, m);
             out[2 * i + 1] = dop(c, e, m);
         }
@@ -392,7 +414,7 @@ static unsigned dsd_read(dec_t *d, unsigned frames, int32_t *out) {
 static void dsd_seek(dec_t *d, uint64_t frame) {
     dsd_t *x = d->h;
     x->pos = frame > x->frames ? x->frames : frame;
-    if (d->kind == 6) fseeko(x->f, (off_t)(x->data + x->pos * 2 * x->nch), SEEK_SET);
+    if (d->kind == K_DFF) fseeko(x->f, (off_t)(x->data + x->pos * 2 * x->nch), SEEK_SET);
 }
 
 /* ---------------- SACD ISO (Scarlet Book) -> DoP ----------------
@@ -450,7 +472,10 @@ static int sacd_area_read(FILE *f, sacd_area *a, char titles[][256], char perfs[
     for (unsigned s = 1; s < size; s++) {
         if (iso_sector(f, a->toc + s, b)) break;
         if (!memcmp(b, "SACDTRL1", 8)) {
-            for (unsigned i = 0; i < a->n; i++) { a->start[i] = be32(b + 8 + 4 * i); a->len[i] = be32(b + 8 + 1020 + 4 * i); }
+            for (unsigned i = 0; i < a->n; i++) {
+                a->start[i] = be32(b + 8 + 4 * i);
+                a->len[i] = be32(b + 8 + 1020 + 4 * i);
+            }
             got |= 1;
         } else if (!memcmp(b, "SACDTRL2", 8)) {
             for (unsigned i = 0; i < a->n; i++) {
@@ -502,24 +527,27 @@ static int sacd_area_pick(FILE *f, sacd_area *a, char *album, size_t albumn, cha
     return 0;
 }
 
+/* an area's TOC with its track titles and performers: ~135 KB, one per call (the engine, the UI and the library
+   scan read ISOs at the same time; a shared static was overwritten under another thread's feet) */
+typedef struct { sacd_area a; char ti[255][256], pe[255][256]; } sacd_toc;
+
 static int iso_toc(const char *iso, char *album, size_t albumn, char *perf, size_t perfn, cue_track *t, int max) {
     FILE *f = fopen(iso, "rb");
-    if (!f) return 0;
-    static sacd_area a;
-    static char ti[255][256], pe[255][256];
-    memset(ti, 0, sizeof ti); memset(pe, 0, sizeof pe);
+    sacd_toc *T = f ? calloc(1, sizeof *T) : NULL;
+    if (!T) { if (f) fclose(f); return 0; }
     if (album) album[0] = 0;
     char ap[256] = "";
     int n = 0;
-    if (!sacd_area_pick(f, &a, album, albumn, ap, sizeof ap, ti, pe, 255))
-        for (unsigned i = 0; i < a.n && n < max; i++, n++) {
+    if (!sacd_area_pick(f, &T->a, album, albumn, ap, sizeof ap, T->ti, T->pe, 255))
+        for (unsigned i = 0; i < T->a.n && n < max; i++, n++) {
             memset(&t[n], 0, sizeof t[n]);
             snprintf(t[n].file, sizeof t[n].file, "%s", iso);
-            cpy(t[n].title, ti[i], 256);
-            cpy(t[n].perf, pe[i][0] ? pe[i] : ap, 256);
-            t[n].start75 = a.tstart[i];
+            cpy(t[n].title, T->ti[i], 256);
+            cpy(t[n].perf, T->pe[i][0] ? T->pe[i] : ap, 256);
+            t[n].start75 = T->a.tstart[i];
         }
     if (perf) snprintf(perf, perfn, "%s", ap);
+    free(T);
     fclose(f);
     return n;
 }
@@ -532,10 +560,12 @@ static int iso_next_frame(iso_t *x) {               /* assemble the next complet
         unsigned np = b[0] >> 5 & 7, nf = b[0] >> 2 & 7, dst = b[0] & 1, q = 1 + 2 * np, fi = 0, ready = 0;
         if (dst) return 0;
         unsigned ftc[7];
-        for (unsigned i = 0; i < nf && i < 7; i++) ftc[i] = (b[q + 3 * i] * 60u + b[q + 3 * i + 1]) * 75u + b[q + 3 * i + 2];
+        for (unsigned i = 0; i < nf && i < 7; i++)
+            ftc[i] = (b[q + 3 * i] * 60u + b[q + 3 * i + 1]) * 75u + b[q + 3 * i + 2];
         q += 3 * nf;
         for (unsigned i = 0; i < np && q <= SACD_SEC; i++) {
-            unsigned fs = b[1 + 2 * i] >> 7, type = b[1 + 2 * i] >> 3 & 7, len = (b[1 + 2 * i] & 7u) << 8 | b[2 + 2 * i];
+            unsigned fs = b[1 + 2 * i] >> 7, type = b[1 + 2 * i] >> 3 & 7;
+            unsigned len = (b[1 + 2 * i] & 7u) << 8 | b[2 + 2 * i];
             if (q + len > SACD_SEC) break;
             if (type == 2) {
                 if (fs) {
@@ -560,28 +590,36 @@ static int iso_next_frame(iso_t *x) {               /* assemble the next complet
     return 0;
 }
 
+static int iso_open_toc(dec_t *d, iso_t *x, const char *path, int track, sacd_toc *T);
 static int iso_open(dec_t *d, const char *path, int track) {
     iso_t *x = calloc(1, sizeof *x);
-    d->h = x; d->kind = 7;
-    static sacd_area a;
-    static char ti[255][256], pe[255][256];
-    memset(ti, 0, sizeof ti); memset(pe, 0, sizeof pe);
+    sacd_toc *T = calloc(1, sizeof *T);
+    d->h = x; d->kind = K_ISO;
+    int rc = x && T ? iso_open_toc(d, x, path, track, T) : -1;
+    free(T);
+    return rc;
+}
+static int iso_open_toc(dec_t *d, iso_t *x, const char *path, int track, sacd_toc *T) {
+    const sacd_area *a = &T->a;
     char album[256] = "", perf[256] = "";
-    if (!(x->f = fopen(path, "rb")) || sacd_area_pick(x->f, &a, album, sizeof album, perf, sizeof perf, ti, pe, 255))
+    if (!(x->f = fopen(path, "rb")) ||
+        sacd_area_pick(x->f, &T->a, album, sizeof album, perf, sizeof perf, T->ti, T->pe, 255))
         return -1;
-    if (a.fmt == 0) { snprintf(d->codec, sizeof d->codec, "DST"); return -1; }       /* ponytail: no DST decoder */
-    if (track < 1 || (unsigned)track > a.n || a.fs != 4 || a.nch < 1 || a.nch > 6 || dsd_rate(d, 64 * 44100)) return -1;
+    if (a->fmt == 0) { snprintf(d->codec, sizeof d->codec, "DST"); return -1; }       /* ponytail: no DST decoder */
+    if (track < 1 || (unsigned)track > a->n || a->fs != 4 || a->nch < 1 || a->nch > 6 || dsd_rate(d, 64 * 44100))
+        return -1;
     unsigned k = (unsigned)track - 1;
-    x->nch = a.nch;
-    x->lsn = x->lsn0 = a.start[k]; x->end = a.start[k] + a.len[k];
-    x->t0 = a.tstart[k]; x->t1 = a.tstart[k] + a.tdur[k];
-    x->frames = (uint64_t)a.tdur[k] * (SACD_FRAME / 2);
+    x->nch = a->nch;
+    x->lsn = x->lsn0 = a->start[k]; x->end = a->start[k] + a->len[k];
+    x->t0 = a->tstart[k]; x->t1 = a->tstart[k] + a->tdur[k];
+    x->frames = (uint64_t)a->tdur[k] * (SACD_FRAME / 2);
     x->frame = malloc((size_t)x->nch * SACD_FRAME);
+    if (!x->frame) return -1;
     d->ch = x->nch < 2 ? 1 : x->nch; d->total = x->frames;
-    cpy(d->title, ti[k], 256);
+    cpy(d->title, T->ti[k], 256);
     if (!d->title[0]) snprintf(d->title, sizeof d->title, "Track %d", track);
     cpy(d->album, album, 256);
-    cpy(d->artist, pe[k][0] ? pe[k] : perf, 256);
+    cpy(d->artist, T->pe[k][0] ? T->pe[k] : perf, 256);
     snprintf(d->codec, sizeof d->codec, "SACD");
     return 0;
 }
@@ -593,7 +631,7 @@ static unsigned iso_read(dec_t *d, unsigned frames, int32_t *out) {
         if (!x->have || x->at >= SACD_FRAME) { x->have = 0; if (!iso_next_frame(x)) break; }
         for (; n < frames && x->at < SACD_FRAME && x->pos < x->frames; n++, x->at += 2, x->pos++) {
             const uint8_t *p = x->frame + (size_t)x->at * x->nch;   /* byte j of channel c at j * nch + c */
-            unsigned m = dop_marker = dop_marker == 0x05 ? 0xFA : 0x05;
+            unsigned m = dop_next();
             out[2 * n] = dop(p[0], p[x->nch], m);
             out[2 * n + 1] = dop(p[r], p[x->nch + r], m);
         }
@@ -705,7 +743,9 @@ int cue_read(const char *cue, char *album, size_t albumn, char *perf, size_t per
 
 
 /* DFF tags: a top-level "ID3 " chunk (ID3v2, the common case) and the DSDIFF DIIN chunk (DITI title, DIAR artist) */
-static size_t syncsafe(const uint8_t *p) { return (size_t)(p[0] & 127) << 21 | (p[1] & 127) << 14 | (p[2] & 127) << 7 | (p[3] & 127); }
+static size_t syncsafe(const uint8_t *p) {
+    return (size_t)(p[0] & 127) << 21 | (p[1] & 127) << 14 | (p[2] & 127) << 7 | (p[3] & 127);
+}
 
 static void id3_text(const uint8_t *p, size_t n, char *out, size_t on) {   /* text frame -> UTF-8, first value */
     size_t o = 0;
@@ -728,8 +768,17 @@ static void id3_text(const uint8_t *p, size_t n, char *out, size_t on) {   /* te
         if (!c) break;
         if (c < 0x80 || enc == 3) out[o++] = (char)c;   /* UTF-8 bytes copy as they are */
         else if (c < 0x800) { out[o++] = (char)(0xC0 | c >> 6); out[o++] = (char)(0x80 | (c & 63)); }
-        else if (c < 0x10000) { out[o++] = (char)(0xE0 | c >> 12); out[o++] = (char)(0x80 | (c >> 6 & 63)); out[o++] = (char)(0x80 | (c & 63)); }
-        else { out[o++] = (char)(0xF0 | c >> 18); out[o++] = (char)(0x80 | (c >> 12 & 63)); out[o++] = (char)(0x80 | (c >> 6 & 63)); out[o++] = (char)(0x80 | (c & 63)); }
+        else if (c < 0x10000) {
+            out[o++] = (char)(0xE0 | c >> 12);
+            out[o++] = (char)(0x80 | (c >> 6 & 63));
+            out[o++] = (char)(0x80 | (c & 63));
+        }
+        else {
+            out[o++] = (char)(0xF0 | c >> 18);
+            out[o++] = (char)(0x80 | (c >> 12 & 63));
+            out[o++] = (char)(0x80 | (c >> 6 & 63));
+            out[o++] = (char)(0x80 | (c & 63));
+        }
     }
     out[o] = 0;
 }
@@ -761,7 +810,10 @@ int dff_tags(const char *path, dff_tag *t) {
     memset(t, 0, sizeof *t);
     FILE *f = fopen(path, "rb");
     uint8_t h[16];
-    if (!f || fread(h, 1, 16, f) != 16 || memcmp(h, "FRM8", 4) || memcmp(h + 12, "DSD ", 4)) { if (f) fclose(f); return -1; }
+    if (!f || fread(h, 1, 16, f) != 16 || memcmp(h, "FRM8", 4) || memcmp(h + 12, "DSD ", 4)) {
+        if (f) fclose(f);
+        return -1;
+    }
     uint64_t end = 12 + be(h + 4, 8), at = 16;
     char diti[256] = "", diar[256] = "";
     while (at + 12 <= end) {
@@ -780,7 +832,7 @@ int dff_tags(const char *path, dff_tag *t) {
                 if (fread(s, 1, 16, f) != 16) break;
                 uint64_t sl = be(s + 4, 8), tl = be(s + 12, 4);
                 char *dst = !memcmp(s, "DITI", 4) ? diti : !memcmp(s, "DIAR", 4) ? diar : NULL;
-                if (dst && tl <= sl - 4 && sl >= 4) {
+                if (dst && sl >= 4 && tl <= sl - 4) {
                     size_t k = tl < 255 ? (size_t)tl : 255;
                     k = fread(dst, 1, k, f);
                     dst[k] = 0;
@@ -818,10 +870,10 @@ int dec_open(dec_t *d, const char *path) {
     if (hash && hash - p > 4 && !strncasecmp(hash - 4, ".cue", 4)) {
         int want = atoi(hash + 1);
         *hash = 0;
-        static cue_track t[100];
+        cue_track *t = malloc(CUE_MAX * sizeof *t);            /* per call: the UI (lyrics) and the engine both open */
         char album[256];
-        int n = cue_read(p, album, sizeof album, NULL, 0, t, 100);
-        if (want < 1 || want > n || open_file(d, t[want - 1].file)) return -1;
+        int n = t ? cue_read(p, album, sizeof album, NULL, 0, t, CUE_MAX) : 0;
+        if (want < 1 || want > n || open_file(d, t[want - 1].file)) { free(t); return -1; }
         uint64_t start = (uint64_t)t[want - 1].start75 * d->rate / 75, end = d->total;
         if (want < n && !strcmp(t[want].file, t[want - 1].file)) end = (uint64_t)t[want].start75 * d->rate / 75;
         if (start > d->total) start = d->total;
@@ -831,21 +883,24 @@ int dec_open(dec_t *d, const char *path) {
         cpy(d->title, t[want - 1].title, 256);
         cpy(d->artist, t[want - 1].perf, 256);
         cpy(d->album, album, 256);
+        free(t);
     } else if (open_file(d, path)) {
         return -1;
     }
     dff_tag dt;
-    if (d->kind == 6 && !d->cued && !dff_tags(path, &dt)) {
+    if (d->kind == K_DFF && !d->cued && !dff_tags(path, &dt)) {
         cpy(d->title, dt.title, 256); cpy(d->artist, dt.artist, 256); cpy(d->album, dt.album, 256);
     }
-    if (!d->title[0] && !d->cued && d->kind != 1 && d->kind != 4 && d->kind != 6) {   /* dr_wav / dr_mp3 / DSF read no tags: */
+    /* dr_wav / dr_mp3 / DSF read no tags: */
+    if (!d->title[0] && !d->cued && d->kind != K_FLAC && d->kind != K_FF && d->kind != K_DFF) {
         AVFormatContext *fc = NULL;                                   /* the container's header has them */
         if (avformat_open_input(&fc, path, NULL, NULL) >= 0) {
             const char *k[3] = {"title", "artist", "album"};
             char *dst[3] = {d->title, d->artist, d->album};
             for (int i = 0; i < 3; i++) {
                 AVDictionaryEntry *t = av_dict_get(fc->metadata, k[i], NULL, 0);
-                for (unsigned s = 0; !t && s < fc->nb_streams; s++) t = av_dict_get(fc->streams[s]->metadata, k[i], NULL, 0);
+                for (unsigned s = 0; !t && s < fc->nb_streams; s++)
+                    t = av_dict_get(fc->streams[s]->metadata, k[i], NULL, 0);
                 if (t && !dst[i][0]) cpy(dst[i], t->value, 256);
             }
             avformat_close_input(&fc);
@@ -866,8 +921,8 @@ unsigned dec_read(dec_t *d, unsigned frames, int32_t *out) {
         if (d->cue_pos >= d->total) return 0;
         if (frames > d->total - d->cue_pos) frames = (unsigned)(d->total - d->cue_pos);
     }
-    unsigned n = d->kind <= 3 ? dr_read(d, frames, out) : d->kind == 4 ? ff_read(d, frames, out)
-               : d->kind <= 6 ? dsd_read(d, frames, out) : d->kind == 7 ? iso_read(d, frames, out) : 0;
+    unsigned n = d->kind <= K_MP3 ? dr_read(d, frames, out) : d->kind == K_FF ? ff_read(d, frames, out)
+               : d->kind <= K_DFF ? dsd_read(d, frames, out) : d->kind == K_ISO ? iso_read(d, frames, out) : 0;
     d->cue_pos += n;
     return n;
 }
@@ -875,29 +930,29 @@ unsigned dec_read(dec_t *d, unsigned frames, int32_t *out) {
 void dec_seek(dec_t *d, uint64_t frame) {
     if (d->cued) { d->cue_pos = frame; frame += d->cue_start; }
     dr_t *x = d->h;
-    if (d->kind == 1) drflac_seek_to_pcm_frame(x->f, frame);
-    if (d->kind == 2) drwav_seek_to_pcm_frame(&x->w, frame);
-    if (d->kind == 3) drmp3_seek_to_pcm_frame(&x->m, frame);
-    if (d->kind == 4) ff_seek(d, frame);
-    if (d->kind == 5 || d->kind == 6) dsd_seek(d, frame);
-    if (d->kind == 7) iso_seek(d, frame);
+    if (d->kind == K_FLAC) drflac_seek_to_pcm_frame(x->f, frame);
+    if (d->kind == K_WAV) drwav_seek_to_pcm_frame(&x->w, frame);
+    if (d->kind == K_MP3) drmp3_seek_to_pcm_frame(&x->m, frame);
+    if (d->kind == K_FF) ff_seek(d, frame);
+    if (d->kind == K_DSF || d->kind == K_DFF) dsd_seek(d, frame);
+    if (d->kind == K_ISO) iso_seek(d, frame);
 }
 
 void dec_close(dec_t *d) {
     if (!d->h) return;
-    if (d->kind <= 3) {
+    if (d->kind <= K_MP3) {
         dr_t *x = d->h;
-        if (d->kind == 1) drflac_close(x->f);
-        if (d->kind == 2) drwav_uninit(&x->w);
-        if (d->kind == 3) drmp3_uninit(&x->m);
-    } else if (d->kind == 4) {
+        if (d->kind == K_FLAC) drflac_close(x->f);
+        if (d->kind == K_WAV) drwav_uninit(&x->w);
+        if (d->kind == K_MP3) drmp3_uninit(&x->m);
+    } else if (d->kind == K_FF) {
         ff_t *x = d->h;
         avcodec_free_context(&x->cc);
         avformat_close_input(&x->fc);
         av_packet_free(&x->pkt);
         av_frame_free(&x->fr);
         free(x->buf);
-    } else if (d->kind == 7) {
+    } else if (d->kind == K_ISO) {
         iso_t *x = d->h;
         if (x->f) fclose(x->f);
         free(x->frame);

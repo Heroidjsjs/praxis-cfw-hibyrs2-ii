@@ -41,7 +41,7 @@ CFW (rs2player build 6c6c1f4f, at `/usr/data/rs2player.override`):
   - default backdrop: teal gradient with light pools;
   - Playing page: the cover art at half saturation, mixed 72% toward the background;
   - shortcut panel: read the framebuffer on open, then blur and dim it.
-- Font: `/data/rs2player.font` (title weight: `/data/rs2player-bold.font`), falling back to the stock default.otf. Ships Inter Display Regular/SemiBold (OFL). Not SF Pro: Apple's licence limits SF to Apple platforms.
+- Font: `/data/rs2player.font` (title weight: `/data/rs2player-bold.font`), falling back to the stock default.otf. Ships Source Code Pro Regular / Semibold (OFL; Inter until 2026-12-30). Not SF Pro: Apple's licence limits SF to Apple platforms.
 - `/data` → `/usr/data` (ubifs, 27 MB free).
 - Sleep tile bug: the cycle used to be derived from floor(minutes left), so a second tap stayed on 15. It now uses an explicit step index `sleep_k`. The caption ("15 min") fits the tile; a "…"-truncated label can't be found by `tapt`.
 - New tests: `test_sleep_tile_cycles` and `test_panel_tap_sweep`; 28 tests in total.
@@ -102,7 +102,7 @@ CFW (rs2player build 6c6c1f4f, at `/usr/data/rs2player.override`):
 | timed_pause_playback / sleep_switch | Sleep timer action: pause then power-off countdown, or pause only |
 | gapless_play | always on (stated in the tab) |
 | backlight_set / screensaver | Screen off after Never / 15 s … 10 min (default 1 min) |
-| powersave_switch | Auto power-off when idle (nothing playing, no input): Never / 10 / 20 / 30 / 60 min, 30 s countdown with Cancel |
+| powersave_switch | Auto power-off when idle (nothing playing, no input): Never / 10 / 20 / 30 / 60 min, 30 s countdown with Cancel; held while a computer or a charger is on the cable (computer 2026-11-14; any charger 2026-11-28) |
 | font_size | Text size Default / Middle / Big, live (fonts resized in place) |
 | fn_key | Nothing / Play-pause / Screen on-off / Key lock (status bar shows LOCKED; only the knob press and Fn work) |
 | lock_key / volkey_locked | Buttons with screen off; volume knob with screen off |
@@ -131,10 +131,10 @@ Second round (image b51b7d63, player 9609bda5): implemented from stock's own bac
   - Atkinson Hyperlegible Next 0.496, no Cyrillic / Greek;
   - Lexend 0.525, no Cyrillic;
   - Source Sans 3 0.478.
-- Choice:
+- Choice (until 2026-12-30; since then Source Code Pro, the owner's Nord Glass design: see `nord-glass-design.md`):
   - Body: Inter text cut (highest x-height, made for small sizes). Replaces Inter Display for body text, which is a display cut tuned for ≥ 20 pt.
   - Titles: Inter Display SemiBold.
-- Fallback chain: Inter → stock `default.otf` (Source Han Sans: CJK, Kana) → `Korean.ttf` (Nanum) → `Thai.ttf` → Montserrat (LVGL symbols).
+- Fallback chain: the UI font → stock `default.otf` (Source Han Sans: CJK, Kana) → `Korean.ttf` (Nanum) → `Thai.ttf` → the PRAXIS icons (`icons.py`, since round 10 of `nord-glass-design.md`) → Montserrat (LVGL symbols the set has no icon for).
 - Text size px (body s / m, title l): Default 18 / 22 / 30, Middle 20 / 25 / 34, Big 23 / 28 / 38.
 
 ### Small-screen UI rules (enforced by the `audit` script command, tested at all three text sizes)
@@ -170,7 +170,7 @@ Source for each: stock `hiby_player` strings, `str/english/*.ini` (UTF-16), `hl_
 | digital_volume_max (switch) | — | S/PDIF + USB: on = full level, bit-perfect; off = knob as digital gain (0.6 dB per %) |
 | peq | software DSP (9 bands LS/PK/HS, freq, gain, Q, pre-amp) | EQ tab: switch, band 1–9, type, freq (log 20 Hz–20 kHz), gain ±12 dB, Q 0.3–10, pre-amp −12..0; flat = bit-perfect |
 | file_skip (switch) | — | queue end in order mode → next folder in browse order (depth-first, up through parents to the card root) |
-| lyric_size / lyric_color | `lrc_path` in the DB | sidecar `.lrc` (BOM, multi-stamp lines), else LYRICS / UNSYNCEDLYRICS / ID3 USLT; current line on Playing (record shrinks to 78 %); size Small…Extra large; colour Teal/White/Sky/Amber per theme |
+| lyric_size / lyric_color | `lrc_path` in the DB | sidecar `.lrc` (BOM, multi-stamp lines), else LYRICS / UNSYNCEDLYRICS / ID3 USLT; current line on Playing (record shrinks to 78 %); size Small…Extra large; colour Orange/White/Grey/Amber per theme (stock: two RGB colours, playing / not played) |
 | auto_scroll_playplane | — | "Open Playing when a track starts" switch |
 | color (Light / Dark) | strings light_color / dark_color | Dark / Light palettes, live rebuild of the UI; both pass the audit |
 | rotation 180° | `JZFB_ROTATE` refused by the fb ("fb not support rotation") | software flip in flush, touch and read-back |
@@ -375,3 +375,360 @@ CFW (card image 060aa549, player 3978ae94; built 2026-11-05, not yet on the DAP)
   - The test-mode toggle is a file: `/usr/data/disableadb` (created / removed by the taps). `/etc/init.d/adb/S440adb start` refuses while it exists, and the CFW uses that script: a stock session left it set and the CFW booted without adb. One more round of taps in stock + reboot brought adb back.
   - Type-C port_type is `[dual]` by kernel default (no OTG change needed).
 - CFW changes from this (image f16bd360, Mac build/rs2ii-nand-cfw-usbdrive.upt, on TF1 as rs2ii.upt): `/etc/sdboot/start` removes `/usr/data/disableadb` before starting adb; `usbdrive on` cycles the UDC pull-up (`soft_connect` disconnect / connect) after binding so the host enumerates, and `off` does the same 3 s after adb is back. Tests: start drops the flag; the drive bind leaves soft_connect at "connect" (both mutation-checked).
+
+## DAP reset on ⏮/⏭ after an adb player swap (2026-11-10, player bad34f8f)
+- Seen once: right after `install-player.sh` + a manual `kill -9` / `setsid run-player` restart, a press of ⏮/⏭ reset
+  the whole DAP (sdboot log: two "CFW starting" with no "rs2player exited" between them, so not a player exit).
+- Not reproduced after a clean boot: same player, headphones in, playing, ⏮/⏭ fine (kmsg: hm200_stop / hm200_start).
+- Cause inferred, not proven: the killed player left the analog board / PCM open and the new one streamed into it.
+  `install-player.sh` now reboots after installing (as Settings > System > CFW update) instead of kill -9 + restart.
+
+## USB DAC with another DAP as host: wrong Type-C role (player 4a1e6fc3, 2026-11-11; not installed)
+- Owner: USB DAC gave no music from another DAP. DAP kmsg: `tcpm_set_roles pd header := Source, Host attached`, then
+  the other DAP enumerated as a disk (`Manufacturer: shanling`, usb-storage). Both dual-role; the RS2 II took the host
+  role. With the Mac: `Sink, Device` (the Mac is always the host). `port_type` default on the DAP: `[dual] source sink`.
+- Stock @0x47cac0(mode) writes port_type "sink" for mode 1, called with 1 from the USB DAC page (@0x537df8). The CFW
+  never wrote it (held back until the default was known). Now rs2player writes "sink" before the DAC gadget starts and
+  "dual" before it stops. Test `test_usb_dac_pcm_bit_perfect_and_adb_back` (the role seen by the gadget script: on
+  sink / off dual); 3 mutants killed (no write, never sink, sink stays). Player 183 OK (3 skipped).
+- Open: the DAP's image script (`/etc/sdboot/usbdac` md5 80acc57d, older than the repo's) logged "can't create
+  /sys/class/android_usb/f_uac_sa/dsd_native_enable | dynamic_feedback: nonexistent directory" at DAC start: the
+  feedback node was not there at that moment. Not checked further (the DAC gadget takes adb away).
+
+## Playing: Album button felt dead (player d5fc5d81, installed 2026-11-11)
+- Owner: the Album button (right of ⏭) "isn't clickable" during card playback. Touch capture (raw event4): three taps
+  all inside the button. The first did open the album; the second, 0.25 s later, landed on that album's row 08 and
+  played it. Cause: ~0.45 s from tap to album page (Library tab: ~0.23 s), with no look on the bare button meanwhile.
+  `np_album_cb` called `lib_tab_set(LT_ALBUMS)`, which built the whole Albums grid, then built the album over it.
+- Fix: `lib_tab_go` sets the section without building; Back from the album builds the grid then (as before). DAP after:
+  0.33 s first tap, 0.17 s again (tab 0.24 s). Test `test_playing_mode_and_album_buttons`: exactly one list build per
+  tap (`listinfo ... builds=N`), Back still lands on Albums; mutant (grid built first) killed. Player 183 OK.
+
+## USB DAC: stock traced end to end, CFW brought in line (player a7330f37, 2026-11-11; not installed)
+Stock `hiby_player` 39454db2. Three traces: HID keys, the stream thread, the mode / page.
+| Stock | Where | CFW now |
+|---|---|---|
+| Enter: page `vg_dac_hiby` (0x5357c0): port_type sink (0x47cac0(1)), av_close (local player stopped), usb_dac_init (gadget `uac_device_config.sh start`, /dev/uac_sa, IN thread 0x730d80) | 0x535a68, 0x43cce0, 0x477b80 | port sink (earlier today), library player paused, gadget via /etc/sdboot/usbdac |
+| Transport keys on the DAC page → host: report_hid_key (0x47c9c0) writes the 16-bit usage LE to /dev/hidg0, then 00 00; play/pause 0xCD, next 0xB5, prev 0xB6, swapped by rotation (0x951384); the key is consumed. Volume keys fall through: the DAP's own volume (setting 17) | 0x5354e0, 0x535550 | **new**: same usages, swap with the 180° screen, keys consumed; O_NONBLOCK (stock blocking). Not followed: stock's code sends 0xB6 for KEY_NEXTSONG at its rotation 0 (its rotation baseline not traced); here next = next, as on the DAP |
+| Stream: ioctl 0 (prepare, 100 ms idle poll), ioctl 1 {format, rate, bits}, 10 ms reads, read<0 → wait again | 0x730e94, 0x730fb4, 0x731144 | same (earlier) |
+| DoP detect only at 176.4 / 352.8 kHz, first 66 words: zero word → keep state, other top byte → PCM, ≥ 32 of each marker → DoP | 0x731164–0x7312b8 | **new**: same rule (was: any rate, strict alternation, a zero word flipped to PCM and reopened the output) |
+| Native DSD (format 2) byte-interleaved to the DSD pipeline, analog out as DoP; dsd_native_enable "on" from ot_devices analog DSDMode 1 at config | 0x7313cc, 0x731e80, 0x739eb4 | same result (straight to DoP) |
+| DAC chain: PEQ + graphic EQ applied to PCM, live (0x733000–0x733300); "AAC Parser" element ≤ 96 kHz (ReplayGain off) else Bridge; no MSEB parameters routed to it | 0x732960, 0x47f7a4, 0x47f904 | **new**: user's PEQ and EQ on the host's PCM (off: bit-perfect). MSEB not applied (no evidence stock does) |
+| DSD stream ends: 4 buffers of DSD silence (0x69) | 0x7314d8 | **new**: 40 ms DoP 0x69, markers continuing |
+| Output stays open while the host idles | 0x7314c0 | differs: closed at stream end (reopened on the next) |
+| Unplug (USB_REMOVE_MSG) closes the DAC page, no dialog | 0x48ba90, 0x45da20 | **new**: a host seen, then cable out → USB DAC off, adb back |
+| Auto power-off and standby held while the page is up | 0x4895a0(0x17,1) | **new**: auto power-off held while USB DAC is on (no standby in the CFW) |
+| "USB charging / USB does not charge" asked on entry (setting 95): host link + DAC + set → 10/100/0 | 0x55f960, 0x47c4c0 | **new**: switch "USB does not charge" (stock strings, 11 languages) |
+| dac_feedback (setting 0x70): setter → 0x47cb40, an empty stub; dynamic_feedback never written | 0x47cb40 | removed 2026-11-13 (audit): a switch that did nothing, as stock |
+| DAC page shows the rate (+ MQA); LED: rate class from 0x99fef4 | 0x5352c0, 0x48771c | status "USB DAC <rate>"; LED: the host's rate class. Not traced: whether stock's 0x99fef4 holds the DSD rate (LED 5) or the host's rate; left as it was |
+| Not in the CFW: MQA (hidg0 report 0x47c8c0), the mic → host OUT thread (0x7318a0, no mic), WiFi / BT off on entry (dac_to_store), "Exit DAC mode?" dialog, back to Storage on exit | | |
+- CFW safety, not stock: the DAC thread never opens the output with nothing plugged (the unpowered board resets the DAP; stock routes S/PDIF then); the host's audio is dropped until a jack is in.
+- Tests: `test_usb_dac_transport_keys_go_to_the_host`, `test_usb_dac_dop_detect_as_stock`, `test_usb_dac_eq_and_peq_on_pcm_as_stock`, `test_usb_dac_nothing_plugged_never_streams_to_the_board`, `test_usb_dac_mode_as_stock`, DoP / native DSD tests now with the DSD tail. 13 mutants killed. Player 188 OK (3 skipped).
+
+## Music mode: Darwin filter choice shown as the first one (player 9cc29f29, 2026-11-12; not installed)
+- Owner: Music mode doesn't keep the chosen Darwin digital filter. The choice was saved (state `filter`) and written to
+  the driver at every start, but the dropdown and the shortcut tile asked the driver: `hw_filter_current()` read
+  `filter_path`, which is write-only on the DAP (a read fails; noted 2026-11 above). So after a start or a Settings
+  rebuild they showed the first filter. Now hw.c keeps the filter it last wrote (the saved one, at start) and reports
+  that; nothing else written to the Darwin driver changed (same path, same moments).
+- Test `test_filter_choice_shown_after_restart` (own filter.json; `filter_path` as /dev/null = writes go, reads give
+  nothing): pick, restart, the start writes it again, tile and Music mode show it. 2 mutants killed (the old read
+  back, never remembered). Player 189 OK (3 skipped).
+- 2026-11-18, player 4bf4f51a: a crash into stock at every boot. The kernel's OOM killer (exit 137) ~20 s after the
+  start, once the library scan was done: the player sat at ~7 MB, then went to 38 MB anon in under a second
+  (`Killed process ... anon-rss:38760kB`). Cause: a big progressive JPEG cover. ffmpeg's mjpegdec (and stb) keep
+  every coefficient of the whole image for a progressive JPEG, ~2 bytes a pixel per component, whatever the lowres
+  scale; cover.c's 2.6 MP cap only looked at the scaled size. Fix (player 82249c84): a progressive JPEG over 2.6 MP
+  full size is not decoded (log: `cover: progressive WxH, too big to decode: skipped`; the folder gets its track's
+  embedded art). Test: test_cover_big_progressive_jpeg (the old cover.c fails it).
+- 2026-11-22: a power-off hung (player 82249c84). Boot log: `rs2player exited 44`, no `busy at shutdown`: the player and
+  the card unmount were done, it stopped later (rcK, swapoff, umount -a -r or the kernel). That boot had the card misread
+  and the player's unbind + bind of md_ingenic,mmc.1. Not reproduced: a captured power-off on another misread boot was
+  clean (exFAT and UBIFS unmounted, off within ~1 s). The capture shows the stock driver doesn't unbind cleanly:
+  `Trying to free already-free IRQ 101` / `44` (WARN in __free_irq), then `MSC failed to request PD00 msc1_clk!`,
+  `msc1 gpio request failed`; the card still works. A link to the hang is inferred, not proven.
+- Shutdown trace (player fea9f2c3): on power off / reboot a detached copy of the player writes each step to
+  `/usr/data/sdboot/shutdown.log` (fsync per line; the one before: `.prev`). It holds no file open, writes nothing once
+  rcK is over, except a swapoff / umount stuck 3 s (`stuck: ...`). After a hang: read it before the next shutdown
+  rotates it twice. A quick last step and no `stuck:` line = past userspace (kernel power-off). Test: test_shutdown_trace.
+- Trace regression, found on the DAP (fea9f2c3): `/usr/data/mnt/sd_0 busy at shutdown`, new with the trace. The forked
+  copy holds the player's files until its close loop runs, and the scheduler ran it after run-player's unmount (inferred
+  from its first line, stamped with rcK already running). Fix (player 8c977631): the player exits only once the copy has
+  closed them (a close-on-exec pipe, at most 1 s; log `shutdown trace running` / `late`).
+- Hang caught by the trace (player 8c977631, 2026-11-22 16:09:55, Reboot, misread boot): card unmounted (no `busy`, the
+  regression is gone), rcK ran, last line `75.23 rcK`, no `stuck:` line. So no userspace step stalled: the hang is past
+  it, in the kernel's shutdown / restart (inferred; no pstore, no kernel log survives). Shutdowns after an unbind + bind
+  on 2026-11-22: 2 of 5 hung (12:50 boot, 16:08 boot); after boots without one: none reported. Misreads that day: all 4
+  warm reboots, and one power-on 13 s after a power-off; the power-ons after a longer time read the card correctly. So
+  rebooting to cure a misread would most likely misread again.
+- Watchdog, stock kernel (ingenic_wdt, read from xImage; base 0x80010000): platform_driver @0x807ac4e0, no .shutdown (nothing
+  stops it in device_shutdown); heartbeat param 15, nowayout 0; options 0x8180 (SETTIMEOUT, MAGICCLOSE, KEEPALIVEPING).
+  On the DAP (2026-11-22, card read-only): arm + `V` = stopped, no reset; arm + close without `V` = reset ~6 s later, CFW
+  boots normally, card clean. WDIOC_SETTIMEOUT: 5 accepted, 10..120 leave it at 5 (the effective limit). CPM RSR
+  (0x10000008) reads 3 after a watchdog reset, 1 after a cold power-on (20 s off).
+- Shutdown safety net (player c8bb0cb7): only on a boot that restarted the SD controller. The shutdown helper arms the
+  watchdog once rcK runs (card unmounted), feeds it for at most 30 s, never writes `V`; when init ends it the kernel has
+  ~5 s. A Power off also leaves `/usr/data/sdboot/poweroff.pending` (time); a next boot within 60 s with RSR bit 1 set
+  powers off at once, any other boot just removes it. Not yet seen rescuing a real hang on the device. Test:
+  test_shutdown_watchdog_safety_net (8 mutants killed).
+- Battery (2026-11-28, player at 53 % on a wall adapter): power_supply = ac (online 1, Mains), usb (online 1),
+  battery (cw201x gauge, status "Charging"), axp_battery (capacity 0, unused), fusb302-typec-source-power. No
+  mp2731-charger: stock's charging reads (status, online) find nothing here. The gauge works from voltage: after a
+  partial charge it read 46-47 % off the charger, 55-56 % 20 min after power-on (owner). That is the gauge's own value
+  (CFW and stock show `battery/capacity` as read), the cell voltage settling after charging; not smoothed or corrected.
+- Power off while charging (owner, 2026-11-28): Auto power-off fired on a wall adapter (only a computer held it).
+  Player 8edeb5b5: any charger holds it, and stock's low-battery warnings are in (test_battery_low_warnings_and_charging_symbol,
+  test_idle_power_off_never_on_external_power).
+- Battery % path, traced (2026-11-29, owner: 62 % after unplugging at about 59 %): stock shows `battery/capacity` as
+  read, clamped only above 100 (@0x72cea0; the supply is the type "Battery" one, "battery"; @0x4777a0 just adds the icon
+  level). Nothing in stock or the CFW writes the gauge; its profile is loaded by stock's `module_driver/cw2015.sh`.
+  The filtering is in the kernel driver `cw2015.ko` (symbols last_real_soc, reset_loop, charging_zero_loop,
+  charging_time_loop, mark_no_charger_full, last_charger_high_soc), the same under both firmwares; that it holds only
+  1 % swings and passes larger rises is inferred from CellWise's public driver, not read from this module. So the CFW
+  shows the same number stock would. Not yet compared on the device (capacity and voltage_now over time, CFW vs stock).
+- Charger values: stock's setter @0x47c020 reads each sysfs value back and rewrites a changed one; the CFW compared
+  with what it last wrote. Player e52feb45 reads back (test_charge_values_written_back_as_stock). Not shown to be linked to the
+  % rise; whether the kernel ever changes them on the device is not known.
+  On the DAP (8edeb5b5, from a Mac): capacity 65 at 4.041 V, limit / current 500 / 500 as set. The MaxPower path
+  (stock's and the CFW's, `usb_gadget/android0`) does not exist with the CFW's adb gadget (`adb_demo`), so that one
+  write does nothing there; it only tells the host what the DAP may draw.
+- Gauge log on the DAP (2026-11-29, 8edeb5b5, a line a minute): charging from the Mac 65 -> 68 % (4.046 -> 4.067 V);
+  unplugged 10:50, on and idle for 57 min: 68 % on every line while the voltage went 4.003 -> 3.995 V. Back on the
+  cable: 4.057 V. No rise off the charger in this run. Not covered: powered off and on again (the owner's first report,
+  46-47 % -> 55-56 %).
+- Gauge jumps after a power cycle (owner, 2026-12-30): charged to 72 %, powered off, 84 % at the next start. Third report
+  of the same shape (46-47 -> 55-56, 59 -> 62): always up, always across a power-off; with no power cycle the % held
+  (11-29 log). The driver is CellWise's `cw2015_fuel_gauge_V4.0.c` (strings in `cw2015.ko`; `cw_por`, `reset_loop`),
+  the same in 1.2 and 1.3. Inferred, not shown: at boot the gauge's estimate restarts from the cell voltage, high right
+  after a charge. Which reading is right is not known. Two steps (player e9db3b12, image 4e371994):
+  - stock's battery log, with the mV and the charge state added: create an empty `battery_log.txt` at the top of TF1;
+    a line at each start and at each % change shows what the gauge did across the power cycle.
+  - HiBy 1.3's battery profile in the image (its `cw2015.sh` `fuel_gauge`, 53 of 64 bytes new). The first boot on it
+    rewrites the chip's profile: one re-learn jump expected. Whether it ends the jumps is to be seen in the log.
+- Kernel BUG kills a player thread (2026-12-03, player e52feb45, card ro:dirty since 2026-11-28). Boot log: 13:39:28
+  boot, 13:39:53 boot again with no "rs2player exited" (a whole-system reset 25 s in; no kernel log of that boot
+  survives), then the warm-reset misread ("/dev/mmcblk0: no supported filesystem"), the player's rebind, a full rescan.
+  At 1855 s of the next boot: "Kernel bug detected" in putname <- filename_lookup <- vfs_fstatat <- fstatat64, in a
+  thread of rs2player (pid 1115): a refcount check on the kernel's path name failed, so kernel memory was already bad
+  (the exFAT driver is the likely writer: inferred, not shown). The kernel ended that thread only: it was the cover
+  worker (the player's `started` = 1, 378 folders queued, `pf_i` 0, read from /proc/<pid>/mem with an unstripped copy
+  of the same build; only the UI and engine threads left). So: no album covers and the Playing page kept the last
+  album's art. The path it was on: `.../music_lib/2025 - Never-Know (Deluxe) [Lonely Cat – No Catalog] - [WEB]`; that
+  folder lists fine afterwards. Player 169ed3cb: a worker the kernel ended is noticed (tgkill 0 -> ESRCH): the cover
+  worker starts again (its job comes back as "no art"), a library scan ends (the shown library stays); the first time,
+  the kernel log goes to /usr/data/sdboot/kernel.log. Threads named rs2-cover / rs2-scan. Test
+  test_worker_ended_by_the_kernel_starts_again (failalloc.c: RS2_FAIL_PATH + RS2_FAIL_THREAD end one named thread at a
+  stat / opendir). A thread ended so keeps what it held: its memory and its open files (folders on the card) stay
+  until the player exits. So the dead worker is joined (its stack comes back); a dead scan allows no second scan until
+  a restart (it would likely die at the same folder and leak again); while such a thread holds the card, "Use as USB
+  drive" and "Rescan library" say "Card error: restart the DAP to rescan or share the cards." Tests
+  test_worker_ended_again_and_again_frees_its_stack, test_usb_drive_card_held_by_an_ended_scan_says_restart. The
+  kernel itself is stock: not changed. The card has been mounted read-only (dirty) on every boot
+  since 2026-11-28.
+- Cover loading measured (2026-12-04, player 169ed3cb, 378 albums, card mounted read-only). Card `.rs2art`: 577
+  files, 379 of them grid size (196 px): the whole library. But a read-only card sent the cache to `/data/rs2art`
+  (8 MB cap): 110 grid covers, so ~270 of 378 missed on every scroll, each decoded again and written to the flash.
+  Reading a cached cover: <10 ms (card or flash). Decoding one at 196 px (`--cover`, ~30 ms of it process start):
+  embedded / small JPEG 60-100 ms, 0.5-0.8 MB JPEG 150-240 ms, 2.8 MB JPEG 520 ms, 5-8 MB PNG 1350-1540 ms.
+  Player 0d6a01fe: a read-only card's own `.rs2art` is read (same file names: folder path + folder mtime), only
+  what it lacks goes to /data; finished covers are put up on every main-loop pass (they waited for the 200 ms tick);
+  the grid asks for tiles top left first (it went by the 16 reused tile slots); a tile that scrolled away while its
+  cover was queued asks again when it comes back (it stayed blank). Tests test_read_only_card_covers_read_from_its_own_cache,
+  test_grid_covers_shown_without_waiting_for_the_tick, test_grid_covers_asked_top_left_first,
+  test_grid_tile_scrolled_away_while_loading_gets_its_cover. Not done: PNGs of 1-2.6 MP through png_rows (same speed
+  on the host, output pixels change), probe-first queue, Playing-art cache, ffmpeg without --enable-small (not
+  measured; size budget).
+- A knob press hung the CFW (2026-12-18 ~10:33, player 0d6a01fe): music playing, screen off, the press to wake left
+  the screen dark; a hard reset. Boot log: `10:30:47 CFW starting`, then `10:33:33 CFW starting`, no `rs2player
+  exited` between. Nothing else survived (player log in /tmp; no pstore, no last_kmsg; no kernel.log). Not
+  reproduced: 60 injected knob presses at 0.2-2.5 s intervals (idle, nothing plugged, so no playback) all answered.
+  The wake path is `FBIOBLANK` UNBLANK, a non-blocking touch drain, `lv_refr_now`, backlight; the cause is unknown.
+  Same day, 2026-12-14 16:36 boot: no exit before the next boot either (unreported). Player 8859fcbc: a UI watchdog.
+  When the main loop has not come round for 20 s, thread `rs2-watch` writes `/usr/data/sdboot/hang.log` (the old one
+  to `.prev`): the UI thread's state, screen on / off, the last key and how long ago, each thread's state, comm,
+  wchan, syscall (with user pc) and kernel stack, then the kernel log. It adds a line to the boot log and exits 43,
+  so run-player unmounts the cards and reboots. If the UI thread is in state D, the process can't end, so it uses
+  sync + reboot(2). If the whole kernel locks up, nothing runs, and a hard reset is still needed. Tests:
+  test_ui_stall_logged_then_reboot, test_ui_stall_in_the_kernel_reboots_the_kernel,
+  test_ui_watchdog_quiet_while_the_ui_runs, test_usb_drive_slow_to_give_cards_back_at_quit_is_no_hang.
+- Installed 8859fcbc (2026-12-18 11:21). Three boots that day, the last two warm reboots:
+  - 11:21 boot: TF1 never initialised (`mmc1: card never left busy state`, `error -145 whilst initialising SD card`, 3 times), no card.
+  - 11:22 boot (adb reboot): misread (SD032 30.6 MiB, serial ffffffff), the player's unbind + bind of md_ingenic,mmc.1, the card mounted rw. About 2 min later, adb stopped answering (shell hung, then "offline", then the Mac saw no USB device; a replug didn't help). The UI worked normally and no hang.log was written.
+  - 11:31 boot (knob menu Reboot, `exited 43`): misread, rebind (`Trying to free already-free IRQ 101` at 5.69 s), the card mounted rw. At 9.66 s, `Kernel bug detected` in putname <- filename_lookup <- vfs_fstatat <- fstatat64 in rs2-scan, the same BUG as 2026-12-03; the scan was lost and the library left empty. Kernel log: out/kernel-2026-12-18.log on the Mac.
+  
+  The boots after a rebind collected the trouble:
+  - 11-22: 2 of 5 shutdowns hung (none without a rebind).
+  - 12-03: the putname BUG followed a misread + rebind boot.
+  - 12-18: adb lost, then the putname BUG.
+  
+  The stock driver's unbind frees IRQs twice and fails clk / gpio requests, so kernel memory left bad by it is the likely common cause (inferred, not proven). Not known: whether the 10:30 boot (card read right at boot) had a later misread before the knob hang; its player log is lost.
+  Owner's decision (2026-12-18): keep the automatic rebind for now (the alternative was a "power off, wait, power on" message).
+- How stock re-reads a card (2026-12-18), so the CFW can do the same:
+  - Stock's player never re-reads one. It only maps a slot to its block device: @0x476dc0 readlinks
+    `/sys/class/block/mmcblk%d` and matches `md_ingenic,mmc.0/1` (strings @0x7f062c / @0x7f0640); @0x72e020 does the
+    same match. 11-03: stock didn't mount a misread card either.
+  - Stock's driver (`/module_driver/soc_msc.ko`, version 20170222; parameters in `soc_msc.sh`) reads a card again only
+    through `ingenic_mmc_detect_handler`, the card-detect GPIO interrupt (TF2 PB10, TF1 PB09): a re-seat.
+  - Its sysfs attribute `present` (`ingenic_mmc_present_store`) takes `INSERT` / `REMOVE` and then calls
+    `mmc_detect_change`, but only for `rm_method` value 1. The parser in `mmc_ingenic_probe` gives dontcare 0,
+    nonremovable 1, removable 2, manual 3, and both slots are `removable`, so it answers "can't set present". For
+    reading, `present` shows the driver's insert flag (Y for a card it saw go in).
+  - Both slots share one power line, `shared_pwr_gpio=PC27`, active high. Read on the DAP: port C PIN 0x88540005, PAT1
+    bit 27 = 0, PAT0 bit 27 = 1 (an output, high).
+  - Cutting it by hand: `devmem 0x10010248 32 0x08000000` (PxPAT0C) during a Reboot, after run-player unmounted TF1.
+    PAT0 went to 0x00000004 and the pin read 0; the reboot went on, and the next boot read the card right (SN01T 954 GiB).
+- Card re-read (player 18153a41, fixed in b68b5304): the CFW now does what a power-on does.
+  - On every Reboot (exit 43), the shutdown helper drives PC27 low once rcK runs and `/proc/mounts` holds no
+    `/dev/mmcblk`. It never cuts while a card is mounted or when it can't read mounts, and never on Power off. The driver powers the slots
+    again at probe.
+  - A misread card (either slot, whether or not the other slot has a card), or one whose `present` is Y while no card
+    comes up for 10 s, gets such a Reboot. The boot log gets `TFn misread ...: re-reading it (card power off,
+    reboot), try N`. The count is kept in `/usr/data/sdboot/reread` and cleared by a boot that reads a card right.
+  - After 2 tries in a row, the old controller restart (unbind + bind) is used. Not measured yet: the misread rate
+    with the cut (before: 1 in 6-9 warm reboots).
+  - Tests: test_card_misread_reread, test_card_in_but_not_read_reread,
+    test_reboot_cuts_card_power_once_cards_unmounted.
+  - On the DAP (18153a41, installed 2026-12-18 12:36; menu Reboot at 12:38): the trace shows `106.47 cards unmounted:
+    card power off`, then `106.48 ... umount /usr/data/mnt/sd_0` still running. The kernel drops the mount from
+    `/proc/mounts` before exFAT's umount has written the volume clean, so that cut was too early. The card came back rw
+    (SN01T 954 GiB), so no harm seen. Player b68b5304 waits for rcK as well: run-player only `exec`s reboot after its
+    unmount loop and `sync`.
+
+- 2026-12-30, image 58214fc9 flashed: the DAP hung at start. Cause: `/usr/data/rs2player.override` from an earlier
+  player install (145c0d23, round 1) still ran instead of the image's player, and that build lacks the
+  no-kerning fix, so it stalled on the new Source Code Pro font (log stopped after "DSD Gain"; 26 s of CPU in the
+  first minute). Removing the override and rebooting started the image's player (a93b19b9). Since image 25f3ede2 (after
+  b8fea301), boot.sh removes the override on the first boot after a flash from Settings.
+
+## Stock kernel, read on the device (2026-12-31, CFW player 834f0f74)
+Checked against a third-party hardware summary (`hiby-rs2-ii-hardware-architecture.pdf`, the owner's copy).
+- `Linux 4.4.94+ #117 PREEMPT`, Ingenic gcc 5.2.0 (r3.2.1), `machine ingenic,x1600_halley6_module_base`.
+  `cmdline: mem=64M quiet root=/dev/mtdblock_bbt_ro2 squashfs ro`. MemTotal 56 864 kB.
+- **One CPU for Linux**: `/sys/devices/system/cpu/possible` and `present` = `0`, one `processor` in cpuinfo (XBurst,
+  BogoMIPS 1099). HiBy's spec page names the SoC "Ingenic X1600E" with "64 MB LPDDR2 (inside X1600E package)".
+  Lumissil (now selling Ingenic's line) calls the X1600 / X1600E "dual-CPU": an XBurst1 (MIPS, 1 GHz, the one Linux
+  runs on) plus an XBurst0 (MIPS, 240 MHz, a real-time control core); X1600 32 MB, X1600E 64 MB, X1600HN 128 MB DDR2
+  (distributor listings and the Halley6 brief; the datasheet PDF did not load). On the DAP the XBurst0 shows up as
+  `mcu@0x13420000` (`ingenic,x1600-mcu`, bound to `ingenic-mcu`, inside the PDMA block, `ingenic,tcsm_size` in its
+  node) with 0 interrupts since boot: idle in HiBy's firmware (inferred from the counter).
+- **CPU clock, measured**: 1104 MHz fixed (`rdhwr` cycle counter 552 M ticks/s x CCRes 2; a dependent-add loop gives
+  1099 MIPS; `out/probe/mhz.c`). The device tree's `cpu@0 clock-frequency` says 800 MHz (stale). The device tree has
+  `cpufreq-dt` (`ingenic,x1600-cpufreq`, status okay) with 9 steps, 1200 / 750 / 600 / 500 / 400 / 375 / 300 / 200
+  MHz, every one at 900 000 uV: frequency scaling only, no voltage scaling. No driver binds to it (no cpufreq in
+  HiBy's kernel). AES and hash engines (`13430000.aes`, `13470000.hash`), CAN x2 and the Ethernet MAC are in the device
+  tree with no driver bound.
+- **No cpufreq, devfreq or thermal** in sysfs: the CPU runs at one clock. No `/proc/swaps` (swap not built in), no
+  zram, no `/proc/config.gz`. Suspend states: `freeze standby mem`.
+- 65 modules in `/module_driver` (rootfs): sound card `x1600_hiby_rs2ii_sound_card`, `sa_sound_hm200`,
+  `sa_hgl_dma`, `sau`, `volume_nju72315`, `axp2101` (PMU, as the PDF says), `cw2015` (fuel gauge), `ntc_sdnt1005x103_add`
+  (NTC thermistor), `fusb302b_add`, `soc_msc`, `sitronix_touch`, `lcd_st7102`. All tagged GPL / GPL v2;
+  `vermagic=4.4.94+ preempt mod_unload MIPS32_R2 32BIT`, no `__versions` section (no MODVERSIONS): a rebuilt kernel
+  with the same vermagic would load them without any layout check.
+- Block / VM defaults: card queue `cfq` (noop and deadline built in), read_ahead 128 kB, nr_requests 128;
+  `min_free_kbytes` 943, swappiness 60, dirty 20 / 10 %, writeback 5 s; `sched_rt_runtime_us` 950000.
+- Idle, screen off, paused, on USB (full), 10 s: CPU 99.8 % idle, yet load average 1.0: `kworker` in
+  `auxwork_handler [keyboard_adc]` (HiBy's ADC key poll for Next / Play) sleeps uninterruptibly (state D), which
+  counts as load; no CPU cost. Wake-ups: timer (ost) 52/s, I2C0 42/s (fusb302, sgm31324 LED, AXP2101, CW2015 on that
+  bus; the player reads no battery or mixer with the screen off, so the I2C traffic is the drivers'), ADC 10/s.
+  Battery current can't be read on USB (`axp_battery/current_now` fixed 200000, capacity 0: unused).
+- Player threads: all SCHED_OTHER (main and watchdog nice 0, `rs2-cover` nice 10).
+- Boot log: `nju72315_write_reg: [i2c-gpio3] addr 64 / 65 error -6` eight times at 4.1 s (the volume chip did not
+  answer then; volume works afterwards). Recorded only: the volume logic is not the CFW's to change.
+- **Measured 2026-12-31: stock's block / VM defaults stay.** Probe `out/probe/rdlat.c` (a 16 KB read of a 44 MB
+  file on TF1 every 20 ms, page cache dropped first) while `--libscan` indexed all of TF1 (11 131 files, 123 s), card
+  queue switched live (`out/probe/sched.sh`, logs `sched*.log`):
+
+  | scheduler | p50 | p99 | p99.9 | max | over 50 ms | full scan |
+  |---|---|---|---|---|---|---|
+  | cfq (stock), 3 runs | 65 µs | 329–347 µs | 4.8–6.5 ms | 9.0–10.3 ms | 0 | 123.2–123.6 s |
+  | deadline, 2 runs | 65–66 µs | 454–476 µs | 5.6–6.1 ms | 8.7–9.4 ms | 0 | 122.9–123.0 s |
+  | noop, 2 runs (rescan only) | 49–50 µs | 1.19 ms | 7.6–8.1 ms | 12.4–12.8 ms | 0 | — |
+
+  The player's ALSA buffer is 4 x 80 ms = 320 ms; the worst read was 13 ms. No scheduler is better than cfq, so the
+  CFW changes nothing. Memory after two full scans with the player running: MemAvailable 28.9 MB, no allocation
+  failure or OOM in the kernel log (the one OOM seen, 2026-11-18, was the player's own cover decode, fixed), so
+  `min_free_kbytes` stays 943. Read-ahead (128 kB) not changed either: reads are already far inside the buffer.
+  `/proc/vmstat` has no event counters on this kernel (allocstall / compaction not countable).
+
+## Battery use while playing (2026-12-31, CFW player 834f0f74 as the override)
+Logger `out/probe/batrun.sh` (one line a minute to `/usr/data/batrun.csv`: gauge %, mV, USB, CPU, interrupts, the
+player's CPU), unplugged 12:36, screen off, headphones (output and volume not noted), replugged 14:02. The owner
+did not pause: the whole run is playback (player log), so paused drain is **not measured**.
+
+| segment | files | player CPU | interrupts | gauge | voltage |
+|---|---|---|---|---|---|
+| 12:47–13:48 | AIFF (PCM, no decode) | 8–10 % | ~435/s | 99 → 93: 6.8 min per % | 103 mV/h |
+| 13:49–14:02 | FLAC 24/96 | 23 % | ~441/s | 93 → 91: 6.5 min per % | 102 mV/h |
+
+- The gauge held 100 % for 32 min after unplugging (4381 → 4296 mV); from then on one % every 6–7 min, about
+  9 %/h. Linear extrapolation gives ~11 h to empty (inferred: the gauge's bottom end is not linear). HiBy's figure is
+  > 9.1 h on 3.5 mm, > 8.1 h balanced (spec page).
+- 2.5 x the decode CPU (AIFF → 24/96 FLAC) moved neither rate: at this resolution the CPU is a small share of the
+  draw; the analog side (DAC, FPGA, amp) sets it. CPU frequency scaling (no driver bound, see above) would save
+  little during playback; not worth a kernel for.
+- Interrupts: ~103/s paused (timer 54, I2C0 40, ADC 10), ~435/s playing; the rest is playback's (cumulative counts:
+  `pdmad` DMA and the card's `mmc.1` lead; per-IRQ split while playing not taken).
+- `/proc/stat` showed 0–1 % busy while the player's own counters showed 8–10 %: `/proc/<pid>/stat` time is scaled
+  to the scheduler's exact run time, `/proc/stat` is sampled at the tick, and short wake-ups between ticks go unseen
+  (inferred; NO_HZ is on, `nohz_mode` 2). Use the per-process figure.
+
+## Start-up time (2026-12-31, player 1a5ae4ec, image 9397f471)
+
+Measured on the DAP: process start times from `/proc/<pid>/stat`, the screen from `md5sum /dev/fb0` polled with the
+uptime, and the player's own start trace (below). One TF1 card, 1 TB exFAT, 10 046 tracks; a normal reboot.
+
+- **Before the player:** kernel to `/data` 2.6 s (plus ~1.5 s of bootloader before the kernel's clock starts); HiBy's
+  dbus, sys_server and adb and the card mount (`sdboot-start-player`), 2.6 → 4.0 s. `sdboot-cards` has sys_server
+  mount the cards, so these stay ahead of the player.
+- **The first boot after a flash** adds 7.5 s: `boot.sh` hashes the 37 MB rootfs to see that the flash landed. Not
+  changed.
+- **The player, start to first frame** (the boot logo stays up until then): 2.64 s, of which:
+  - the library index 1006 ms. Reading the cache is ~0.1 s (`--libscan` on a copy, measured); the rest was sorting.
+  - Settings 518 ms, of which Play 301 and System 167.
+  - opening Songs (the section it was left on) 369 ms; the Playing page (the record) 186; settings restored 132;
+    fonts 106.
+- **Changes:**
+  - **The index compares each album's shared names once, not once per track.** Genre, format and album artist
+    are pooled strings, so equal ones are one pointer:
+    - runs of one pointer are added to the lists `uniq` sorts once;
+    - a track's lookups reuse the track before's;
+    - `cmp_track` skips the compare for an equal album name or folder key.
+    
+    Same result. A 1200-track test library: 54 562 → 20 212 string comparisons. On the DAP: 1006 → 615 ms.
+  - **Settings > Play and System are built when first opened** (`tab_show` → `tab_build`). Their rows read the
+    settings as they are built. Code that updates their widgets (play mode, gapless / crossfade, brightness, about,
+    time zone) checks for NULL, and a rebuild (language) clears them. EQ, MSEB, Output and Music mode are built at
+    start as before. The first open of each costs ~0.3 s once.
+  - **On the DAP (1a5ae4ec): 2.64 → 2.10 s to the first frame.** Library 1006 → 617 ms; Settings 518 → 175 ms.
+    "open" grew 367 → 592 ms: LVGL's first layout of the whole screen used to run while the Settings rows were
+    measured, and now runs when the opening list is built. Net of that, the lazy sections save ~0.15 s.
+- **The start trace:** `rs2player: start ms hw .. display .. fonts .. lang .. restore .. library .. lists .. playing ..
+  browse .. settings .. panel .. open .. resume .. frame ..` in `/tmp/rs2player.log`, once per start.
+- **Not changed (measured, kept):**
+  - the Songs list's row pool (LVGL objects, ~0.2 s);
+  - the record picture (0.19 s);
+  - the Wi-Fi-less HiBy scripts;
+  - the post-flash hash.
+- **Tests:**
+  - `test_start_trace`;
+  - `test_library_index_compares_little` (`--libscan` prints `cmp=`);
+  - `test_settings_built_on_first_open` (script `objs`).
+  
+  Mutants 2 + 8 + 6, all caught. A crashed player hangs its UI test until the runner's time limit instead of
+  failing at once (seen with one mutant).
+
+## First install without adb (2026-12-31, kit for player 1a5ae4ec)
+
+- The About-page taps (stock test mode) are not needed to install: stock's Settings > System > Firmware update flashes
+  TF1's `rs2ii.upt` by itself (hiby_player: `%s/sd_0/%s.upt` @0x7ec864, `/usr/bin/bootmode.sh Recovery` @0x7f1644).
+  The taps only matter to get the file onto the card over USB: stock's storage gadget has no medium until test mode is
+  toggled, and the toggled gadget stayed stuck until a reboot (stock run 2026-11-06, above). So: a card reader.
+- `release/to-card.sh CARD [IMAGE]` (in the kit): refuses anything but a mounted card's root, copies through
+  `rs2ii.upt.part` (a failed copy keeps the old image), removes the Mac's `._rs2ii.upt`, reads the copy back
+  (Mac: after an unmount / mount, so from the card, not the cache), ejects. Checked on this Mac with an exFAT disk
+  image: 9397f471 read back, ejected.
+- Found on the way: 7 scripts relied on `#!/bin/sh -e`, which `sh script` ignores (the tests, CLAUDE.md and README
+  run them that way). A failed step went on: make-image.sh printed "done" for a damaged firmware file. Each now has
+  `set -e` in its body.
+- Tests: `test_kit.Card` (5), `Kit.test_stops_at_a_damaged_file`, `Kit.test_card_tool_in_the_kit`; 8 mutants, all
+  caught.

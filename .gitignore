@@ -2,7 +2,6 @@
 out/
 player/out/
 player/src/
-player/stock_data.h
 player/lang.tsv
 player/mseb_ref/msebref
 __pycache__/
@@ -11,3 +10,4 @@ __pycache__/
 xImage
 stock/
 .DS_Store
+.idea/

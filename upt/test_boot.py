@@ -104,11 +104,18 @@ class T(unittest.TestCase):
         note = self.state + '/flash'
         os.makedirs(self.state, exist_ok=True)
         want = hashlib.md5(img).hexdigest()
+        ov = self.t + '/data/rs2player.override'                        # a player update from before the flash
+        env['RS2PLAYER_OVERRIDE'] = ov
+        for f in (ov, self.t + '/data/rs2player.lang.tsv'): open(f, 'w').write('old')
+        rc, calls, log = self.boot(**env)
+        self.assertTrue(os.path.exists(ov))                              # no flash: it stays
         open(note, 'w').write(f'{want} 5000 1\n')
         rc, calls, log = self.boot(**env)
         self.assertEqual((rc, calls), (0, ['start ']))                       # written: the CFW starts
         self.assertIn(f'flash applied (rootfs {want})', log)
         self.assertFalse(os.path.exists(note))
+        self.assertEqual([os.path.exists(f) for f in (ov, self.t + '/data/rs2player.lang.tsv')], [False, False])
+        self.assertIn("the earlier player update removed, the image's player runs", log)   # it, not the image's, ran
         other = hashlib.md5(b'new image').hexdigest()
         open(note, 'w').write(f'{other} 5000 1\n')
         rc, calls, log = self.boot(**env)

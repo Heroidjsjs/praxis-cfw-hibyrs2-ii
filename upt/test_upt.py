@@ -15,6 +15,7 @@ E = os.environ.get
 STOCK_SQSH = E('STOCK_SQSH', os.path.join(HERE, '../out/stock/rootfs.squashfs'))
 STOCK_OTA = E('STOCK_OTA', os.path.join(HERE, '../out/stock/ota_v0'))
 STOCK_KERNEL = E('STOCK_KERNEL', os.path.join(HERE, '../out/stock/xImage'))
+STOCK_GAUGE = E('STOCK_GAUGE', '')  # HiBy 1.3's module_driver/cw2015.sh (test.sh: from build.sh's GAUGE_UPT)
 ORIGINAL_UPT = E('ORIGINAL_UPT', '')  # HiBy's own rs2ii.upt (test.sh: ORIGINAL_UPT=path)
 PLAYER = E('RS2PLAYER_MIPSEL', os.path.join(HERE, '../../plbuild/out/rs2player-mipsel'))  # the real build: real size
 BB = shutil.which('busybox')
@@ -62,8 +63,9 @@ class T(unittest.TestCase):
         cls.t = tempfile.mkdtemp()
         cls.out = os.path.join(cls.t, 'out')
         cls.player = PLAYER if os.path.exists(PLAYER) else os.path.join(cls.t, 'rs2player')
-        if not os.path.exists(cls.player): open(cls.player, 'wb').write(b'\x7fELF-test')
-        mkupt.build(STOCK_SQSH, cls.out, cls.player, STOCK_KERNEL)
+        if not os.path.exists(cls.player):
+            open(cls.player, 'wb').write(b'\x7fELF-test')
+        mkupt.build(STOCK_SQSH, cls.out, cls.player, STOCK_KERNEL, gauge=STOCK_GAUGE or None)
         cls.upt = os.path.join(cls.out, 'rs2ii.upt')
         cls.iso = os.path.join(cls.t, 'iso')
         subprocess.run(['xorriso', '-osirrox', 'on', '-indev', cls.upt, '-extract', '/', cls.iso],
@@ -277,7 +279,8 @@ class T(unittest.TestCase):
             'etc/sdboot/usbdrive', 'usr/bin/cardctl.sh', 'usr/bin/rs2player', 'usr/bin/usb_dev_mass_storage.sh',
             'usr/bin/usb_dev_mass_storage.sh.stock', 'usr/resource/fonts/rs2player-bold.font',
             'usr/resource/fonts/rs2player-font-license.txt', 'usr/resource/fonts/rs2player.font',
-            'usr/share/rs2player', 'usr/share/rs2player/lang.tsv'] + self.dead()))
+            'usr/share/rs2player', 'usr/share/rs2player/lang.tsv'] + self.dead()
+            + (['module_driver/cw2015.sh'] if STOCK_GAUGE else [])))
         nand = self.trees['nand']
         # HiBy's firmware is all there: its player, init scripts, update scripts, kernel modules (stock boots as stock)
         for p in ('usr/bin/hiby_player', 'etc/init.d/S92_03_start_music_player', 'etc/ota_bin/local_ota_update.sh',
@@ -304,9 +307,9 @@ class T(unittest.TestCase):
         self.assertEqual(sha(nand + '/usr/bin/rs2player'), sha(self.player))
         self.assertEqual(sha(nand + '/usr/share/rs2player/lang.tsv'), sha(os.path.join(HERE, '../player/lang.tsv')))
         self.assertEqual(sha(nand + '/usr/resource/fonts/rs2player.font'),
-                         sha(os.path.join(HERE, '../player/fonts/Inter-Regular.ttf')))
+                         sha(os.path.join(HERE, '../player/fonts/SourceCodePro-Regular.ttf')))
         self.assertEqual(sha(nand + '/usr/resource/fonts/rs2player-bold.font'),
-                         sha(os.path.join(HERE, '../player/fonts/InterDisplay-SemiBold.ttf')))
+                         sha(os.path.join(HERE, '../player/fonts/SourceCodePro-Semibold.ttf')))
         for f in ('default.otf', 'Korean.ttf', 'Thai.ttf'):    # rs2player's fallback chain: CJK / Hangul / Thai
             self.assertGreater(os.path.getsize(nand + '/usr/resource/fonts/' + f), 20000, f)
         # time zone picker: stock's CLDR zone names, and /etc/localtime -> /usr/data/localtime (where it sets the zone)
@@ -321,6 +324,19 @@ class T(unittest.TestCase):
         self.assertIn(f'-v {prod["vid"]} -p {prod["dac_pid"]} -m "{prod["company"]}" -n "{prod["device"]}"', dac)
         self.assertTrue(os.access(nand + '/usr/bin/uac_device_config.sh', os.X_OK))
 
+    @unittest.skipUnless(STOCK_GAUGE, 'needs STOCK_GAUGE: HiBy 1.3s cw2015.sh')
+    def test_gauge_profile_is_the_other_stocks(self):
+        """--gauge: cw2015.sh is this stock's, but for the 64-byte battery profile, which is the other stock's"""
+        new, old, other = (open(p).read() for p in (self.trees['nand'] + '/module_driver/cw2015.sh',
+                                                     self.trees['stock'] + '/module_driver/cw2015.sh', STOCK_GAUGE))
+        prof = lambda t: mkupt.GAUGE.findall(t)
+        self.assertEqual(prof(new), prof(other))
+        self.assertNotEqual(prof(new), prof(old))
+        self.assertEqual(mkupt.GAUGE.sub('', new), mkupt.GAUGE.sub('', old))
+        st = lambda p: (os.stat(p).st_mode, os.stat(p).st_uid)
+        self.assertEqual(st(self.trees['nand'] + '/module_driver/cw2015.sh'),
+                         st(self.trees['stock'] + '/module_driver/cw2015.sh'))
+
     def test_nand_image_fits_the_rootfs_partition(self):
         size = os.path.getsize(os.path.join(self.out, 'nand-rootfs.squashfs'))
         self.assertLessEqual(size, mkupt.MTD2 - 8 * 128 * 1024, size)           # room for bad blocks
@@ -331,6 +347,18 @@ class T(unittest.TestCase):
                   'etc/init.d/S11jpeg_display_shell'):
             r = subprocess.run([BB, 'sh', '-n', os.path.join(self.trees['nand'], p)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, p + r.stderr)
+
+
+class Gauge(unittest.TestCase):                                # no root, no stock files: the string swap alone
+    def test_profile_swap_refuses_a_changed_layout(self):
+        a = 'insmod cw2015.ko i2c_bus_num=0 int_gpio=-1 fuel_gauge="%s"\n' % ','.join(['17'] * 64)
+        b = 'insmod cw2015.ko x=1 fuel_gauge="%s"\n' % ','.join(['C2'] * 64)
+        self.assertEqual(mkupt.gauge_profile(a, b), a.replace('17', 'C2'))
+        for bad in ('', b.replace('C2,', '', 1), b + b):           # none, 63 bytes, two
+            with self.assertRaises(AssertionError):
+                mkupt.gauge_profile(a, bad)
+        with self.assertRaises(AssertionError):
+            mkupt.gauge_profile(a.replace('fuel_gauge', 'profile'), b)
 
 
 if __name__ == '__main__':

@@ -43,7 +43,6 @@ Couldn't write to internal storage: %s	无法写入内部存储：%s	無法寫�
 Crossfade	@	@	@	Crossfade	@	@	@	@	Crossfade	@	Crossfade
 DSD gain compensation	@	@	@	@	@	@	@	@	@	@	@
 DSD output mode	@	@	@	@	@	@	@	@	@	@	@
-Dark\nLight	深色\n浅色	深色\n淺色	ダーク\nライト	다크\n라이트	@\nClair	@\nHell	@\nClaro	Scuro\nChiaro	@\nJasny	Тёмная\nСветлая	Темна\nСвітла
 Darwin digital filter	Darwin 数字滤波器	Darwin 數位濾波器	Darwin デジタルフィルター	Darwin 디지털 필터	Filtre numérique Darwin	Darwin-Digitalfilter	Filtro digital Darwin	Filtro digitale Darwin	Filtr cyfrowy Darwin	Цифровой фильтр Darwin	Цифровий фільтр Darwin
 Date and time	日期和时间	日期和時間	日付と時刻	날짜 및 시간	Date et heure	Datum und Uhrzeit	Fecha y hora	Data e ora	Data i godzina	Дата и время	Дата і час
 Default\nMiddle\nBig	@\n@\n@	@\n@\n@	@\n@\n@	@\n@\n@	@\n@\n@	@\n@\n@	@\n@\n@	@\n@\n@	@\n@\n@	@\n@\n@	@\n@\n@
@@ -79,7 +78,7 @@ LOCKED  	已锁定  	已鎖定  	ロック中  	잠김  	VERROUILLÉ  	GESPERRT 
 Language	@	@	@	@	@	@	@	@	@	@	@
 Last used\n10\n20\n30\n40\n50	上次使用\n10\n20\n30\n40\n50	上次使用\n10\n20\n30\n40\n50	前回の値\n10\n20\n30\n40\n50	마지막 사용\n10\n20\n30\n40\n50	Dernier utilisé\n10\n20\n30\n40\n50	Zuletzt benutzt\n10\n20\n30\n40\n50	Último usado\n10\n20\n30\n40\n50	Ultimo usato\n10\n20\n30\n40\n50	Ostatnio używana\n10\n20\n30\n40\n50	Последняя\n10\n20\n30\n40\n50	Остання\n10\n20\n30\n40\n50
 Library	音乐库	音樂庫	ライブラリ	라이브러리	Bibliothèque	Mediathek	Biblioteca	Libreria	Biblioteka	Медиатека	Медіатека
-Library tabs (stock: music categories)	音乐库标签页（原厂：音乐分类）	音樂庫標籤頁（原廠：音樂分類）	ライブラリタブ（純正: 音楽カテゴリー）	라이브러리 탭 (순정: 음악 분류)	Onglets de la bibliothèque (d'origine : catégories)	Mediathek-Reiter (Original: Kategorien)	Pestañas de la biblioteca (original: categorías)	Schede della libreria (originale: categorie)	Karty biblioteki (fabrycznie: kategorie)	Вкладки медиатеки (сток: категории)	Вкладки медіатеки (сток: категорії)
+Library tabs	音乐库标签页	音樂庫標籤頁	ライブラリタブ	라이브러리 탭	Onglets de la bibliothèque	Mediathek-Reiter	Pestañas de la biblioteca	Schede della libreria	Karty biblioteki	Вкладки медиатеки	Вкладки медіатеки
 Line out	@	@	@	@	@	@	@	@	@	@	@
 Line out runs at full fixed level. Unplug headphones / IEMs first.	线路输出为固定满电平。请先拔下耳机 / 入耳式耳机。	線路輸出為固定滿電平。請先拔下耳機 / 入耳式耳機。	ライン出力は最大固定レベルです。先にヘッドホン / イヤホンを外してください。	라인 출력은 최대 고정 레벨입니다. 먼저 헤드폰 / 이어폰을 빼세요.	La sortie ligne est au niveau fixe maximal. Débranchez d'abord casque / intra-auriculaires.	Line-Out läuft mit festem Maximalpegel. Zuerst Kopfhörer / IEMs abziehen.	La salida de línea va a nivel fijo máximo. Desconecta antes los auriculares / IEM.	L'uscita di linea è a livello fisso massimo. Scollega prima cuffie / IEM.	Wyjście liniowe ma stały, pełny poziom. Najpierw odłącz słuchawki / IEM.	Линейный выход работает на полном фиксированном уровне. Сначала отключите наушники / IEM.	Лінійний вихід працює на повному фіксованому рівні. Спершу від'єднайте навушники / IEM.
 Low shelf\nPeak\nHigh shelf	低架\n峰值\n高架	低架\n峰值\n高架	ローシェルフ\nピーク\nハイシェルフ	로우 셸프\n피크\n하이 셸프	Plateau grave\nCrête\nPlateau aigu	Low-Shelf\nPeak\nHigh-Shelf	Estante grave\nPico\nEstante agudo	Shelf bassi\nPicco\nShelf alti	Półka niska\nSzczyt\nPółka wysoka	Полка НЧ\nПик\nПолка ВЧ	Полиця НЧ\nПік\nПолиця ВЧ
@@ -111,7 +110,7 @@ Off\nStop charging at 80 %\nStop charging at 90 %	关\n充至 80 % 时停止\n�
 Off\nTrack gain\nAlbum gain	关\n按曲目增益\n按专辑增益	關\n按曲目增益\n按專輯增益	オフ\nトラックゲイン\nアルバムゲイン	끄기\n트랙 게인\n앨범 게인	Désactivé\nGain par piste\nGain par album	Aus\nTitel-Gain\nAlbum-Gain	Desactivado\nGanancia por pista\nGanancia por álbum	Disattivato\nGuadagno per traccia\nGuadagno per album	Wył.\nWzmocnienie utworu\nWzmocnienie albumu	Выкл.\nПо треку\nПо альбому	Вимк.\nЗа треком\nЗа альбомом
 Off (screen goes dark)\nAlbum cover	关（屏幕变黑）\n@	關（螢幕變黑）\n@	オフ（画面が暗くなる）\n@	끄기 (화면 꺼짐)\n@	Désactivé (écran noir)\n@	Aus (Bildschirm dunkel)\n@	Desactivado (pantalla negra)\n@	Disattivato (schermo nero)\n@	Wył. (ekran gaśnie)\n@	Выкл. (экран гаснет)\n@	Вимк. (екран гасне)\n@
 Open Playing when a track starts	开始播放时打开播放页面	開始播放時開啟播放頁面	再生開始時に再生画面を開く	재생 시작 시 재생 화면 열기	Ouvrir la lecture au début d'un morceau	Wiedergabe öffnen, wenn ein Titel startet	Abrir reproducción al iniciar una pista	Apri la riproduzione all'avvio di un brano	Otwórz odtwarzanie przy starcie utworu	Открывать экран воспроизведения при запуске	Відкривати екран відтворення під час запуску
-Orange\nWhite\nGrey\nAmber	橙色\n白色\n灰色\n琥珀色	橙色\n白色\n灰色\n琥珀色	オレンジ\nホワイト\nグレー\nアンバー	주황\n흰색\n회색\n앰버	Orange\nBlanc\nGris\nAmbre	Orange\nWeiß\nGrau\nBernstein	Naranja\nBlanco\nGris\nÁmbar	Arancione\nBianco\nGrigio\nAmbra	Pomarańczowy\nBiały\nSzary\nBursztynowy	Оранжевый\nБелый\nСерый\nЯнтарный	Помаранчевий\nБілий\nСірий\nБурштиновий
+Frost\nWhite\nGrey\nYellow	霜蓝\n白色\n灰色\n黄色	霜藍\n白色\n灰色\n黃色	フロスト\nホワイト\nグレー\nイエロー	프로스트\n흰색\n회색\n노랑	Givre\nBlanc\nGris\nJaune	Frost\nWeiß\nGrau\nGelb	Escarcha\nBlanco\nGris\nAmarillo	Brina\nBianco\nGrigio\nGiallo	Szron\nBiały\nSzary\nŻółty	Иней\nБелый\nСерый\nЖёлтый	Іній\nБілий\nСірий\nЖовтий
 Output	输出	輸出	出力	출력	Sortie	Ausgang	Salida	Uscita	Wyjście	Выход	Вихід
 PEQ band	PEQ 频段	PEQ 頻段	PEQ バンド	PEQ 밴드	Bande PEQ	PEQ-Band	Banda PEQ	Banda PEQ	Pasmo PEQ	Полоса PEQ	Смуга PEQ
 PEQ pre-amp	PEQ 前级增益	PEQ 前級增益	PEQ プリアンプ	PEQ 프리앰프	Préampli PEQ	PEQ-Vorverstärkung	Preamplificador PEQ	Preamplificatore PEQ	Przedwzmacniacz PEQ	Предусиление PEQ	Попереднє підсилення PEQ
@@ -161,7 +160,6 @@ TF2	TF2	TF2	TF2	TF2	TF2	TF2	TF2	TF2	TF2	TF2	TF2
 Take the card out and put it back in	请取出存储卡后重新插入	請取出記憶卡後重新插入	カードを抜いて挿し直してください	카드를 뺐다가 다시 끼우세요	Retirez la carte et remettez-la	Karte herausnehmen und wieder einsetzen	Saca la tarjeta y vuelve a insertarla	Estrai la scheda e reinseriscila	Wyjmij kartę i włóż ją ponownie	Извлеките карту и вставьте снова	Вийміть картку та вставте знову
 Text size	文字大小	文字大小	文字サイズ	글자 크기	Taille du texte	Textgröße	Tamaño del texto	Dimensione del testo	Rozmiar tekstu	Размер текста	Розмір тексту
 The image doesn't match its md5 (copy incomplete?). Nothing was changed.	镜像与其 md5 不符（复制不完整？）。未做任何更改。	映像與其 md5 不符（複製不完整？）。未做任何變更。	イメージが md5 と一致しません（コピー未完了?）。何も変更していません。	이미지가 md5와 일치하지 않습니다 (복사가 덜 됨?). 아무것도 바뀌지 않았습니다.	L'image ne correspond pas à son md5 (copie incomplète ?). Rien n'a été modifié.	Image passt nicht zu ihrer md5 (Kopie unvollständig?). Nichts wurde geändert.	La imagen no coincide con su md5 (¿copia incompleta?). No se cambió nada.	L'immagine non corrisponde al suo md5 (copia incompleta?). Nulla è stato modificato.	Obraz nie zgadza się z md5 (niepełna kopia?). Nic nie zmieniono.	Образ не совпадает с md5 (копия не полная?). Ничего не изменено.	Образ не збігається з md5 (копія неповна?). Нічого не змінено.
-Theme colour	主题颜色	主題顏色	テーマカラー	테마 색상	Couleur du thème	Designfarbe	Color del tema	Colore del tema	Kolor motywu	Цвет темы	Колір теми
 Tile: Balance	图块：声道平衡	圖塊：聲道平衡	タイル: バランス	타일: 채널 밸런스	Tuile : équilibre	Kachel: Balance	Mosaico: balance	Riquadro: bilanciamento	Kafelek: balans	Плитка: баланс каналов	Плитка: баланс каналів
 Tile: Crossfade	图块：淡入淡出	圖塊：淡入淡出	タイル: クロスフェード	타일: 크로스페이드	Tuile : fondu enchaîné	Kachel: Überblenden	Mosaico: encadenado	Riquadro: cross-fade	Kafelek: crossfade	Плитка: затухание	Плитка: затухання
 Tile: Digital filter	图块：数字滤波器	圖塊：數位濾波器	タイル: デジタルフィルター	타일: 디지털 필터	Tuile : filtre numérique	Kachel: Digitalfilter	Mosaico: filtro digital	Riquadro: filtro digitale	Kafelek: filtr cyfrowy	Плитка: цифровой фильтр	Плитка: цифровий фільтр
@@ -178,7 +176,6 @@ Time zone: %s	时区：%s	時區：%s	タイムゾーン: %s	시간대: %s	Fusea
 Track	@	@	@	@	@	@	@	@	@	@	@
 Turn the player off?	关闭播放器？	關閉播放器？	プレーヤーの電源を切りますか?	플레이어를 끌까요?	Éteindre le lecteur ?	Player ausschalten?	¿Apagar el reproductor?	Spegnere il lettore?	Wyłączyć odtwarzacz?	Выключить плеер?	Вимкнути плеєр?
 USB DAC (adb off while on)	USB DAC（开启时 adb 关闭）	USB DAC（開啟時 adb 關閉）	USB DAC（オン中は adb オフ）	USB DAC (켜는 동안 adb 꺼짐)	DAC USB (adb coupé pendant)	USB-DAC (adb aus, solange an)	DAC USB (adb desactivado mientras)	DAC USB (adb spento mentre è attivo)	USB DAC (adb wył. w tym czasie)	USB ЦАП (adb выкл., пока вкл.)	USB ЦАП (adb вимк., поки ввімк.)
-USB DAC feedback	USB DAC feedback	USB DAC feedback	USB DAC feedback	@	@	@	@	@	USB DAC feedback	@	@
 USB cable may now be disconnected	@	@	@	@	@	@	@	@	@	@	@
 USB connected	@	@	@	@	@	@	@	@	@	@	@
 USB device mode	@	@	@	@	@	@	@	@	@	@	@
@@ -240,8 +237,6 @@ instrument_maxFast / Hard	快/硬	快/硬	Fast / Hard	빠름/하드	Rapide / Di
 air_minSoft	柔和	柔和	Soft	소프트	Mou	Sanft	Suave	Soft	Miękkie	Студия	М'який
 air_maxCrisp	清脆	清脆	Crisp	맑음	Cristallin	Klar	Nítido	Netto	Szorstkie	Концертный зал	Різкий
 Drop down\nPull up	@\n@	@\n@	@\n@	@\n@	@\n@	@\n@	@\n@	@\n@	@\n@	@\n@	@\n@
-Playing screen	播放界面	播放介面	再生画面	재생 화면	Écran de lecture	Wiedergabeansicht	Pantalla de reproducción	Schermata di riproduzione	Ekran odtwarzania	Экран воспроизведения	Екран відтворення
-Record\nCassette	黑胶唱片\n磁带	黑膠唱片\n卡帶	レコード\nカセット	레코드\n카세트	Vinyle\nCassette	Schallplatte\nKassette	Vinilo\nCasete	Vinile\nCassetta	Płyta\nKaseta	Пластинка\nКассета	Платівка\nКасета
 Nothing plugged in	未插入耳机	未插入耳機	イヤホンが接続されていません	연결된 이어폰이 없습니다	Rien de branché	Nichts angeschlossen	Nada conectado	Niente collegato	Nic nie podłączono	Ничего не подключено	Нічого не під'єднано
 Album Artist	@	@	@	@	@	@	@	@	@	@	@
 Album Artist tab	专辑歌手标签页	專輯歌手標籤頁	アルバムアーティストタブ	앨범 아티스트 탭	Onglet Artiste de l'album	Reiter Album Künstler	Pestaña Artista de un album	Scheda Artista dell'album	Karta Album artysty	Вкладка «Исполнитель»	Вкладка «виконавець альбому»
@@ -252,3 +247,45 @@ Most played	@	@	@	@	@	@	@	@	@	@	@
 Remove from My Favorites?	@	@	@	@	@	@	@	@	@	@	@
 Added to My Favorites	@	@	@	@	@	@	@	@	@	@	@
 %d formats	%d 种格式	%d 種格式	%d フォーマット	형식 %d개	%d formats	%d Formate	%d formatos	%d formati	Formaty: %d	Форматов: %d	Форматів: %d
+USB does not charge	@	@	@	@	@	@	@	@	@	@	@
+Equalizer style	@	@	@	@	@	@	@	@	@	@	@
+Custom	@	@	@	@	@	@	@	@	@	@	@
+Pop	@	@	@	@	@	@	@	@	@	@	@
+Blues	@	@	@	@	@	@	@	@	@	@	@
+Classic	@	@	@	@	@	@	@	@	@	@	@
+Jazz	@	@	@	@	@	@	@	@	@	@	@
+Rock	@	@	@	@	@	@	@	@	@	@	@
+Dance	@	@	@	@	@	@	@	@	@	@	@
+Metal	@	@	@	@	@	@	@	@	@	@	@
+Voice	@	@	@	@	@	@	@	@	@	@	@
+Band on	频段开启	頻段開啟	バンドオン	밴드 켜기	Bande active	Band an	Banda activa	Banda attiva	Pasmo włączone	Полоса вкл.	Смуга увімк.
+Save PEQ preset	保存 PEQ 预设	儲存 PEQ 預設	PEQ プリセットを保存	PEQ 프리셋 저장	Enregistrer le préréglage PEQ	PEQ-Preset speichern	Guardar preajuste PEQ	Salva preset PEQ	Zapisz preset PEQ	Сохранить пресет PEQ	Зберегти пресет PEQ
+Load PEQ preset	载入 PEQ 预设	載入 PEQ 預設	PEQ プリセットを読み込む	PEQ 프리셋 불러오기	Charger un préréglage PEQ	PEQ-Preset laden	Cargar preajuste PEQ	Carica preset PEQ	Wczytaj preset PEQ	Загрузить пресет PEQ	Завантажити пресет PEQ
+Import AutoEQ	导入 AutoEQ	匯入 AutoEQ	AutoEQ をインポート	AutoEQ 가져오기	Importer AutoEQ	AutoEQ importieren	Importar AutoEQ	Importa AutoEQ	Importuj AutoEQ	Импорт AutoEQ	Імпорт AutoEQ
+Couldn't load.	无法载入。	無法載入。	読み込めませんでした。	불러올 수 없습니다.	Chargement impossible.	Konnte nicht geladen werden.	No se pudo cargar.	Impossibile caricare.	Nie można wczytać.	Не удалось загрузить.	Не вдалося завантажити.
+Couldn't remove.	无法删除。	無法刪除。	削除できませんでした。	삭제할 수 없습니다.	Suppression impossible.	Konnte nicht entfernt werden.	No se pudo eliminar.	Impossibile rimuovere.	Nie można usunąć.	Не удалось удалить.	Не вдалося видалити.
+Alphabetical	@	@	@	@	@	@	@	@	@	@	@
+Date added (ascending)	@	@	@	곡 수정시간(오름차순)	@	Datum hinzugefügt (aufsteigend)	@	@	@	Дата добавления (по возр.)	Дата додавання (за зростанням)
+Date added (descending)	@	@	@	곡 수정시간(내림차순)	@	Datum hinzugefügt (absteigend)	@	@	@	Дата добавления (по убыв.)	Дата додавання (за спаданням)
+Sort order	@	@	@	@	@	@	@	@	@	@	@
+Battery exhausted	@	@	@	@	@	@	@	@	@	@	@
+Low power	@	@	@	@	@	@	@	@	@	@	@
+Please recharge battery	@	@	@	@	@	@	@	@	@	@	@
+Card error: restart the DAP to rescan or share the cards.	存储卡错误：请重启播放器以重新扫描或共享存储卡。	記憶卡錯誤：請重新啟動播放器以重新掃描或分享記憶卡。	カードエラー: 再スキャンまたは共有するには DAP を再起動してください。	카드 오류: 다시 스캔하거나 공유하려면 DAP를 다시 시작하세요.	Erreur de carte : redémarrez le DAP pour réanalyser ou partager les cartes.	Kartenfehler: DAP neu starten, um die Karten neu zu scannen oder freizugeben.	Error de tarjeta: reinicie el DAP para volver a escanear o compartir las tarjetas.	Errore scheda: riavvia il DAP per ripetere la scansione o condividere le schede.	Błąd karty: uruchom ponownie DAP, aby ponownie przeskanować lub udostępnić karty.	Ошибка карты: перезапустите DAP, чтобы пересканировать или открыть доступ к картам.	Помилка карти: перезапустіть DAP, щоб пересканувати або надати доступ до карт.
+10-band EQ	10 段均衡	10 段等化	10バンド EQ	10밴드 EQ	EQ 10 bandes	10-Band-EQ	EQ 10 bandas	EQ 10 bande	EQ 10 pasm	EQ 10 полос	EQ 10 смуг
+Parametric EQ	参数均衡	參數等化	パラメトリック	파라메트릭 EQ	Paramétrique	Parametrisch	Paramétrico	Parametrico	Parametryczny	Параметр. EQ	Параметр. EQ
+Style	风格	風格	スタイル	스타일	Style	Stil	Estilo	Stile	Styl	Стиль	Стиль
+Analog	模拟	類比	アナログ	아날로그	Analogique	Analog	Analógica	Analogica	Analogowe	Аналог	Аналог
+USB Out	USB 输出	USB 輸出	USB 出力	USB 출력	Sortie USB	USB-Ausgang	Salida USB	Uscita USB	Wyjście USB	Выход USB	Вихід USB
+Playback	播放	播放	再生	재생	Lecture	Wiedergabe	Reproducción	Riproduzione	Odtwarzanie	Воспроизведение	Відтворення
+Vol & DSD	音量与 DSD	音量與 DSD	音量と DSD	볼륨·DSD	Volume, DSD	Pegel, DSD	Volumen, DSD	Volume, DSD	Głośność, DSD	Громкость, DSD	Гучність, DSD
+Hardware	硬件	硬體	ハードウェア	하드웨어	Matériel	Hardware	Hardware	Hardware	Sprzęt	Оборудование	Обладнання
+Display	显示	顯示	表示	디스플레이	Affichage	Anzeige	Pantalla	Display	Ekran	Экран	Екран
+Shortcuts	快捷方式	捷徑	ショートカット	바로 가기	Raccourcis	Kurzbefehle	Accesos	Scorciatoie	Skróty	Ярлыки	Ярлики
+Device	设备	裝置	デバイス	기기	Appareil	Gerät	Dispositivo	Dispositivo	Urządzenie	Устройство	Пристрій
+Show lyrics	显示歌词	顯示歌詞	歌詞を表示	가사 표시	Afficher les paroles	Liedtext anzeigen	Mostrar letra	Mostra testo	Pokaż tekst	Показывать текст	Показувати текст
+%.1f GB free of %.1f GB	可用 %.1f GB，共 %.1f GB	可用 %.1f GB，共 %.1f GB	空き %.1f GB / %.1f GB	%.1f GB 사용 가능 / 전체 %.1f GB	%.1f Go libres sur %.1f Go	%.1f GB frei von %.1f GB	%.1f GB libres de %.1f GB	%.1f GB liberi su %.1f GB	%.1f GB wolne z %.1f GB	Свободно %.1f ГБ из %.1f ГБ	Вільно %.1f ГБ з %.1f ГБ
+1 album	1 张专辑	1 張專輯	1 アルバム	앨범 1개	1 album	1 Album	1 álbum	1 album	1 album	1 альбом	1 альбом
+Added %s	添加于 %s	新增於 %s	追加日 %s	추가됨 %s	Ajouté le %s	Hinzugefügt %s	Añadido %s	Aggiunto %s	Dodano %s	Добавлено %s	Додано %s
+Album	@	@	@	@	@	@	Álbum	@	@	@	Альбом
+Play all	全部播放	全部播放	すべて再生	전체 재생	Tout lire	Alle abspielen	Reproducir todo	Riproduci tutto	Odtwórz wszystko	Играть все	Грати все

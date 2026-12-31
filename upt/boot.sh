@@ -15,6 +15,7 @@ START=${SDBOOT_START:-/etc/sdboot/start}
 HELD=${SDBOOT_HELD:-/etc/sdboot/held}
 MTD2=${SDBOOT_MTD2:-/dev/mtdblock2}
 BOOTMODE=${SDBOOT_BOOTMODE:-/usr/bin/bootmode.sh}
+OVERRIDE=${RS2PLAYER_OVERRIDE:-/usr/data/rs2player.override}   # a player update without a flash (run-player)
 
 mkdir -p "$STATE"
 log() {
@@ -37,6 +38,10 @@ if [ -f "$STATE/flash" ]; then
         got=$(head -c "$size" "$MTD2" 2>/dev/null | md5sum | cut -d' ' -f1)
         if [ "$got" = "$want" ]; then
             log "flash applied (rootfs $want)"; rm -f "$STATE/flash"
+            if [ -e "$OVERRIDE" ]; then     # an older player update would run instead of the image's (and could hang:
+                rm -f "$OVERRIDE" "${OVERRIDE%.override}.lang.tsv"   # 2026-12-30, 145c0d23 on the new font)
+                log "flash: the earlier player update removed, the image's player runs"
+            fi
         elif [ "$tries" -lt 3 ]; then
             tries=$((tries + 1)); echo "$want $size $tries" > "$STATE/flash"
             log "flash not applied (rootfs $got, want $want): back to the updater, try $tries/3"

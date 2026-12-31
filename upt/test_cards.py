@@ -299,12 +299,7 @@ class T(unittest.TestCase):
         self.assertEqual(rc, 0)
         self.assertEqual(calls, ['adb stop', 'uac -v 0x32BB -p 0x0004 -m HiBy -n RS2II start'])
         self.assertIsNone(native)                                             # native DSD: kernel default (on), as stock
-        self.assertEqual(open(self.fb).read(), '1\n')                         # feedback: kernel default, on
-
-    def test_usbdac_feedback_argument(self):
-        for arg, want in (('0', '0\n'), ('1', '1\n')):
-            self.assertEqual(self.usbdac('on', 0, arg)[0], 0)
-            self.assertEqual(open(self.fb).read(), want)
+        self.assertFalse(os.path.exists(self.fb))                             # feedback: never written, as stock
 
     def test_usbdac_off_brings_adb_back(self):
         rc, calls, _ = self.usbdac('off')

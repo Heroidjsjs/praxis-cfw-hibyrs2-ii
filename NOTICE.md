@@ -11,8 +11,7 @@ and pinyin data, which are in this repository.
 | [dr_libs](https://github.com/mackron/dr_libs) | 35b5c39 | Public domain or MIT-0 | FLAC, WAV, MP3 |
 | [stb](https://github.com/nothings/stb) (`stb_image`) | d14d46f | MIT or public domain | cover images |
 | [zlib](https://github.com/madler/zlib) | v1.3.1 | zlib | PNG covers |
-| [Inter, Inter Display](https://github.com/rsms/inter) | `player/fonts` | SIL OFL 1.1 (`player/fonts/OFL-Inter.txt`) | UI text |
-| [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) | `player/fonts` | SIL OFL 1.1 (`player/fonts/OFL-JetBrainsMono.txt`) | boot logo text (rendered at build) |
+| [Source Code Pro](https://github.com/adobe-fonts/source-code-pro) | `player/fonts` | SIL OFL 1.1 (`player/fonts/OFL-SourceCodePro.txt`) | UI text, boot logo text (rendered at build) |
 | [pypinyin data](https://github.com/mozillazg/python-pinyin) | `player/pinyin.h` (`pinyin_gen.py`) | MIT (`player/pinyin.LICENSE`) | sorting Chinese names |
 
 ## FFmpeg (LGPL)

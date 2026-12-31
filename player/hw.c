@@ -5,6 +5,9 @@
 #include <time.h>
 #include <tinyalsa/asoundlib.h>
 #include <pthread.h>
+#include <errno.h>
+#include <sys/klog.h>
+#include <sys/syscall.h>
 #include <unistd.h>
 
 #define DARWIN "/sys/devices/platform/jz-spi0.0/spi_master/spi0/spi0.0"
@@ -17,7 +20,8 @@ static int nfilt;
 
 const char *hw_path(const char *p) {
     /* per thread: the cover worker calls this too. A shared ring let the main thread overwrite the worker's slot, and
-       the thumbnail cache once took "/data/rs2player.conf" as its folder (mkdir'd it, so the conf file couldn't exist) */
+       the thumbnail cache once took "/data/rs2player.conf" as its folder (mkdir'd it, so the conf file couldn't
+       exist) */
     static __thread char b[4][512];
     static __thread int k;
     const char *r = getenv("RS2_SYSROOT");
@@ -34,8 +38,9 @@ static int read_int(const char *p, int def) {
     return v;
 }
 
-int hw_read(const char *p, char *buf, int n) {        /* first line of a sysfs / proc file, -1 if absent */
-    FILE *f = fopen(hw_path(p), "r");
+int hw_read(const char *p, char *buf, int n) { return hw_read_abs(hw_path(p), buf, n); }
+int hw_read_abs(const char *path, char *buf, int n) {   /* first line of the file at path itself, -1 if absent */
+    FILE *f = fopen(path, "r");
     if (!f) return -1;
     if (!fgets(buf, n, f)) buf[0] = 0;
     fclose(f);
@@ -60,7 +65,8 @@ static void load_filters(void) {
     char line[512], title[96] = "";
     while (fgets(line, sizeof line, f) && nfilt < MAXF) {
         char *q;
-        if ((q = strstr(line, "\"title\""))) sscanf(strchr(q + 7, '"') ? strchr(q + 7, '"') + 1 : "", "%95[^\"]", title);
+        if ((q = strstr(line, "\"title\"")))
+            sscanf(strchr(q + 7, '"') ? strchr(q + 7, '"') + 1 : "", "%95[^\"]", title);
         if ((q = strstr(line, "\"path\"")) && title[0]) {
             char p[256] = "";
             sscanf(strchr(q + 6, '"') ? strchr(q + 6, '"') + 1 : "", "%255[^\"]", p);
@@ -97,8 +103,11 @@ static int named(const char *name) {
 
 static int is_enum(struct mixer_ctl *c) { return mixer_ctl_get_type(c) == MIXER_CTL_TYPE_ENUM; }
 
+/* the output port has names without a mixer too (it is remembered then: hw_enum_set), so its choices can be shown */
+static int port_only(const char *name, struct mixer_ctl *c) { return !c && !strcmp(name, CTL_PORT); }
 int hw_enum_count(const char *name) {
     struct mixer_ctl *c = ctl(name);
+    if (port_only(name, c)) return NAMED[named(name)].n;
     if (!c) return -1;
     if (is_enum(c)) return (int)mixer_ctl_get_num_enums(c);
     return named(name) >= 0 ? NAMED[named(name)].n : -1;
@@ -106,8 +115,8 @@ int hw_enum_count(const char *name) {
 
 const char *hw_enum_name(const char *name, int i) {
     struct mixer_ctl *c = ctl(name);
-    if (!c || i < 0) return "";
-    if (is_enum(c)) return mixer_ctl_get_enum_string(c, (unsigned)i);
+    if (i < 0 || (!c && !port_only(name, c))) return "";
+    if (c && is_enum(c)) return mixer_ctl_get_enum_string(c, (unsigned)i);
     int k = named(name);
     return k >= 0 && i < NAMED[k].n ? NAMED[k].name[i] : "";
 }
@@ -123,7 +132,8 @@ static int port_sel, board = -1;
 static int port_write(void) {
     struct mixer_ctl *c = ctl(CTL_PORT);
     if (!c || is_enum(c)) return c ? mixer_ctl_set_value(c, 0, port_sel) : -1;
-    return mixer_ctl_set_value(c, 0, board == 1 && port_sel >= 0 && port_sel < NAMED[0].n ? NAMED[0].val[port_sel] : PORT_NONE);
+    return mixer_ctl_set_value(c, 0,
+            board == 1 && port_sel >= 0 && port_sel < NAMED[0].n ? NAMED[0].val[port_sel] : PORT_NONE);
 }
 void hw_board(int on) {
     pthread_mutex_lock(&port_mu);
@@ -132,7 +142,10 @@ void hw_board(int on) {
         port_write();
         if (on) {                          /* the volume chip sits on the board: put its last values back */
             const char *n[] = {CTL_GAIN, "Left Playback Volume", "Right Playback Volume"};
-            for (int i = 0; i < 3; i++) { struct mixer_ctl *c = ctl(n[i]); if (c) mixer_ctl_set_value(c, 0, mixer_ctl_get_value(c, 0)); }
+            for (int i = 0; i < 3; i++) {
+                struct mixer_ctl *c = ctl(n[i]);
+                if (c) mixer_ctl_set_value(c, 0, mixer_ctl_get_value(c, 0));
+            }
         }
         fprintf(stderr, "rs2player: analog board %s\n", on ? "on" : "off");
     }
@@ -215,18 +228,16 @@ int hw_vol_set(int pct) {
 int hw_filter_count(void) { return nfilt; }
 const char *hw_filter_title(int i) { return i >= 0 && i < nfilt ? ftitle[i] : ""; }
 
-int hw_filter_current(void) {
-    char cur[256] = "";
-    FILE *f = fopen(hw_path(DARWIN "/filter_path"), "r");
-    if (f) { if (!fgets(cur, sizeof cur, f)) cur[0] = 0; fclose(f); }
-    cur[strcspn(cur, "\n")] = 0;
-    const char *b = strrchr(cur, '/');
-    for (int i = 0; i < nfilt; i++)
-        if (b && !strcmp(strrchr(fpath[i], '/'), b)) return i;
-    return -1;
-}
+/* the Darwin driver's filter_path is write-only on the DAP (a read fails): the filter is the one last written here
+   (the saved choice, written at start), -1 before any. Reading it back showed the first filter after every start. */
+static int fcur = -1;
+int hw_filter_current(void) { return fcur; }
 
-int hw_filter_set(int i) { return i >= 0 && i < nfilt ? write_str(DARWIN "/filter_path", fpath[i]) : -1; }
+int hw_filter_set(int i) {
+    if (i < 0 || i >= nfilt || write_str(DARWIN "/filter_path", fpath[i])) return -1;
+    fcur = i;
+    return 0;
+}
 int hw_nos_get(void) { return read_int(DARWIN "/osr_bypass", -1); }
 int hw_nos_set(int on) { return write_str(DARWIN "/osr_bypass", on ? "1" : "0"); }
 
@@ -242,13 +253,43 @@ void hw_backlight_set(int pct) {
     write_str(BACKLIGHT "/brightness", b);
 }
 
-int hw_battery(void) {                 /* the fuel gauge sits on I2C: read at most every 5 s (it moves by 1 % in minutes) */
+/* the fuel gauge sits on I2C: read at most every 5 s (it moves by 1 % in minutes) */
+int hw_battery(void) {
     static int v = -1;
     static struct timespec at;
     struct timespec now;
     clock_gettime(CLOCK_MONOTONIC, &now);
-    if (v < 0 || now.tv_sec - at.tv_sec >= 5) { v = read_int("/sys/class/power_supply/battery/capacity", -1); at = now; }
+    if (v < 0 || now.tv_sec - at.tv_sec >= 5) {
+        v = read_int("/sys/class/power_supply/battery/capacity", -1);
+        at = now;
+    }
     return v;
+}
+
+/* The stock kernel (4.4) can fault inside a system call: on 2026-12-03 a "Kernel bug" in putname under stat() on the
+   card ended the cover worker, and only it (a kernel fault ends the calling thread, the process runs on): no covers
+   until a restart. A worker notes its id (hw_tid); its owner checks it (tgkill 0 -> ESRCH: gone) and starts a new one.
+   The first time, the kernel's log goes to /usr/data/sdboot/kernel.log: run-player keeps only the player's own. */
+int hw_tid(void) { return (int)syscall(SYS_gettid); }
+/* threads ended so; the fds they held stay open in the process */
+static int lost;
+int hw_threads_lost(void) { return lost; }
+void hw_klog(FILE *f) {
+    int n = klogctl(10, NULL, 0);                         /* SYSLOG_ACTION_SIZE_BUFFER */
+    char *b = n > 0 ? malloc((size_t)n) : NULL;
+    if (b && (n = klogctl(3, b, n)) > 0) fwrite(b, 1, (size_t)n, f);   /* READ_ALL */
+    free(b);
+}
+int hw_thread_gone(int tid, const char *who) {
+    if (tid <= 0 || syscall(SYS_tgkill, getpid(), tid, 0) == 0 || errno != ESRCH) return 0;
+    fprintf(stderr, "rs2player: %s thread %d gone: ended by the kernel\n", who, tid);
+    FILE *f = lost++ ? NULL : fopen(hw_path("/usr/data/sdboot/kernel.log"), "w");
+    if (f) {
+        fprintf(f, "rs2player: %s thread %d gone\n", who, tid);
+        hw_klog(f);
+        fclose(f);
+    }
+    return 1;
 }
 
 /* tiny key=int files on internal storage (never on the card), parsed once and kept in memory: the UI reads settings

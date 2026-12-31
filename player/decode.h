@@ -8,8 +8,10 @@
 
 #define DEC_CHUNK 2048   /* max frames per dec_read */
 
+enum { K_FLAC = 1, K_WAV, K_MP3, K_FF, K_DSF, K_DFF, K_ISO };   /* dec_t.kind; 0 = closed */
 typedef struct {
-    int kind;                        /* 1 flac, 2 wav/aiff, 3 mp3, 4 ffmpeg, 5 dsf, 6 dff, 7 SACD ISO track */
+    /* K_FLAC, K_WAV (also AIFF), K_MP3, K_FF (ffmpeg), K_DSF, K_DFF, K_ISO (SACD track) */
+    int kind;
     void *h;                         /* decoder state (kind-specific) */
     unsigned rate, ch, bits, dsd;    /* dsd: 64/128/256 for DSD sources (rate is then the DoP rate) */
     uint64_t total;                  /* frames (of the CUE track when cued) */
@@ -24,13 +26,15 @@ typedef struct {
 typedef struct { char file[512], title[256], perf[256]; unsigned start75; } cue_track;
 
 typedef struct { char title[256], artist[256], album[256], aartist[256], genre[128]; int track, disc; } dff_tag;
-int      dff_tags(const char *path, dff_tag *t);   /* DFF: "ID3 " chunk (ID3v2.2-2.4), else DIIN DITI / DIAR; 0 = read */
+/* DFF: "ID3 " chunk (ID3v2.2-2.4), else DIIN DITI / DIAR; 0 = read */
+int      dff_tags(const char *path, dff_tag *t);
 int      dec_playable(const char *name);
+int      dec_is_cue(const char *name);     /* a cue sheet or a SACD ISO: both list tracks */
+#define  CUE_MAX 100                       /* tracks read from one cue sheet */
 int      dec_open(dec_t *d, const char *path);
-unsigned dec_read(dec_t *d, unsigned frames, int32_t *out);
-void dec_dop_silence(int32_t *out, unsigned frames);   /* DoP idle frames (DSD silence), markers in sequence */   /* returns frames; 0 = end */
+unsigned dec_read(dec_t *d, unsigned frames, int32_t *out);   /* returns frames; 0 = end */
+void dec_dop_silence(int32_t *out, unsigned frames);   /* DoP idle frames (DSD silence), markers in sequence */
 void     dec_seek(dec_t *d, uint64_t frame);
 void     dec_close(dec_t *d);
 /* parse a .cue: audio tracks in order, file paths resolved against the cue's folder; returns count */
-void     dec_rg_tag(dec_t *d, const char *key, const char *val);   /* REPLAYGAIN_* tag -> d->rg (tests too) */
 int      cue_read(const char *cue, char *album, size_t albumn, char *perf, size_t perfn, cue_track *t, int max);

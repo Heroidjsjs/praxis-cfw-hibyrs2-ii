@@ -1,4 +1,5 @@
-/* rs2player music library: Albums / Artists / Genres / Album Artist / Format from tags (stock hiby_player's MEDIA_TABLE categories).
+/* rs2player music library: Albums / Artists / Genres / Album Artist / Format from tags (stock hiby_player's MEDIA_TABLE
+   categories).
  * Scan walks the cards read-only, reads tags only for new or changed files (size + mtime), keeps them in a tag cache
  * on internal storage. The library the UI sees is swapped in on the main thread (lib_poll). */
 #pragma once
@@ -32,10 +33,12 @@ typedef struct {
 void lib_init(const char *roots, const char *cache);   /* load the tag cache (cards present now) - synchronous */
 int  lib_scan_start(const char *roots, const char *cache);   /* background rescan; 0 if one is already running */
 int  lib_scanned(void);                                /* files seen by the running scan, -1 when idle */
+int  lib_scan_lost(void);                              /* the kernel ended a scan: no rescan until a restart */
 int  lib_poll(void);                                   /* main thread: adopt a finished scan; 1 = library changed */
 const lib_t *lib_get(void);                            /* never NULL */
 int  lib_genre_in(const lib_t *L, int album, int genre);   /* album has a track of that genre */
-/* tests: scan synchronously, write the cache, print the library; stderr "scan files=N read=R" */
+/* tests: scan synchronously, write the cache, print the library; stderr "scan files=N read=R cmp=C" (C: string
+   comparisons, the scan and the index) */
 int  lib_cli(const char *roots, const char *cache);
 int  lib_collate(const char *a, const char *b);         /* list order: hanzi by pinyin, ASCII case-folded */
 int  lib_initial(const char *s);                       /* letter-index key: 'A'..'Z' (hanzi: pinyin initial) or '#' */

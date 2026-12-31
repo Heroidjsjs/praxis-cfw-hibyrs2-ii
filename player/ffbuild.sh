@@ -11,6 +11,7 @@ $src/configure --prefix=$pre $cross --enable-static --disable-shared --disable-p
   --disable-everything --disable-network --disable-autodetect --disable-iconv \
   --disable-avdevice --disable-swscale --disable-postproc --disable-avfilter \
   --enable-decoder=$dec --enable-demuxer=$dmx --enable-parser=aac,opus,vorbis,mpegaudio --enable-protocol=file \
-  --enable-small --disable-debug >/dev/null
+  --enable-small --disable-debug --extra-cflags="-ffunction-sections -fdata-sections" >/dev/null   # size: the
+                                                                     # player's link drops what it never calls
 make -j$(nproc) >/dev/null 2>&1 || make
 make install >/dev/null

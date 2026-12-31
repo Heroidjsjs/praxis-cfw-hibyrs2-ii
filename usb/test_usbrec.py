@@ -163,8 +163,11 @@ class T(unittest.TestCase):
         self.wait_for('u ACTION=add DEVNAME=sda1')
         time.sleep(0.4)
         self.pull()
-        self.wait_for('- block sda1')
-        self.wait_for('u ACTION=remove DEVNAME=sda1')
+        # every removal checked below, before the stop: one snapshot can straddle the pull (the block lines in it,
+        # the Type-C / otg / usb ones in the next), and a stop seen in between ends the recording first
+        for s in ('- block sda1', '- typec port0-partner present', '- otg_id=0', '- usb 1-1 0781:5591', '- proc sys_server',
+                  'u ACTION=remove DEVNAME=sda1'):
+            self.wait_for(s)
         self.stop(p)
         log = self.log()
         head = log.splitlines()[0]

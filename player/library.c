@@ -1,3 +1,4 @@
+#define _GNU_SOURCE
 /* Music library (see library.h). Stock hiby_player keeps the same categories in SQLite (MEDIA_TABLE + ALBUM_TABLE /
  * ARTIST_TABLE / GENRE_TABLE, rebuilt from scratch on every scan); album tracks are ordered "dis_id, ck_id" with
  * untagged tracks after, and an album opened from an artist or a genre lists "album = ? AND artist|genre = ?".
@@ -9,6 +10,7 @@
  * ponytail: tags via libavformat headers only (no stream probing); DFF: dff_tags (decode.c), no demuxer for it. */
 #include "library.h"
 #include "decode.h"
+#include "hw.h"
 #include <ctype.h>
 #include <dirent.h>
 #include <fcntl.h>
@@ -45,7 +47,11 @@ static const char *pcopy(pool *p, const char *s) {   /* a copy in the arena */
     return r;
 }
 
-static size_t phash(const char *s) { size_t h = 2166136261u; for (; *s; s++) h = (h ^ (unsigned char)*s) * 16777619u; return h; }
+static size_t phash(const char *s) {
+    size_t h = 2166136261u;
+    for (; *s; s++) h = (h ^ (unsigned char)*s) * 16777619u;
+    return h;
+}
 
 static const char *pstr(pool *p, const char *s) {    /* interned: equal strings are one copy */
     if (!s[0]) return "";
@@ -54,7 +60,11 @@ static const char *pstr(pool *p, const char *s) {    /* interned: equal strings 
         const char **h = calloc(cap, sizeof *h);
         if (!h) return pcopy(p, s);
         for (size_t i = 0; i < p->hcap; i++)
-            if (p->h[i]) { size_t k = phash(p->h[i]) & (cap - 1); while (h[k]) k = (k + 1) & (cap - 1); h[k] = p->h[i]; }
+            if (p->h[i]) {
+                size_t k = phash(p->h[i]) & (cap - 1);
+                while (h[k]) k = (k + 1) & (cap - 1);
+                h[k] = p->h[i];
+            }
         free(p->h); p->h = h; p->hcap = cap;
     }
     size_t k = phash(s) & (p->hcap - 1);
@@ -72,8 +82,12 @@ static void pool_free(pool *p) {
 
 typedef struct { lib_track *t; int n, cap; pool *p; } vec;
 
-static void vpush(vec *v, lib_track x) {
-    if (v->n == v->cap) v->t = realloc(v->t, sizeof *v->t * (size_t)(v->cap = v->cap ? v->cap * 2 : 256));
+static void vpush(vec *v, lib_track x) {           /* out of memory: the track is left out */
+    if (v->n == v->cap) {
+        lib_track *g = realloc(v->t, sizeof *v->t * (size_t)(v->cap ? v->cap * 2 : 256));
+        if (!g) return;
+        v->t = g; v->cap = v->cap ? v->cap * 2 : 256;
+    }
     v->t[v->n++] = x;
 }
 
@@ -108,7 +122,9 @@ static void tags_read(pool *pl, lib_track *t) {
     size_t pl_ = strlen(t->path);
     int dff = pl_ > 4 && !strcasecmp(t->path + pl_ - 4, ".dff");   /* no DFF demuxer (a probe may take it for MP3) */
     if (!dff && avformat_open_input(&fc, t->path, NULL, NULL) >= 0) {   /* header only: no avformat_find_stream_info */
-        t->title = clean(pl, meta(fc, kt), 0); t->artist = clean(pl, meta(fc, ka), 1); t->album = clean(pl, meta(fc, kb), 1);
+        t->title = clean(pl, meta(fc, kt), 0);
+        t->artist = clean(pl, meta(fc, ka), 1);
+        t->album = clean(pl, meta(fc, kb), 1);
         t->aartist = clean(pl, meta(fc, kaa), 1); t->genre = clean(pl, meta(fc, kg), 1);
         t->track = atoi(meta(fc, kn)); t->disc = atoi(meta(fc, kd));
         avformat_close_input(&fc);
@@ -141,9 +157,13 @@ static void cue_genre(const char *cue, char *out, size_t n) {   /* REM GENRE "Ro
 /* ---------------- scan ---------------- */
 typedef struct { const lib_track **old; int nold, reads, files; } scan_t;   /* old: known tags, sorted by path */
 
-static int cmp_path(const void *a, const void *b) { return strcmp(((const lib_track *)a)->path, ((const lib_track *)b)->path); }
+static int cmp_path(const void *a, const void *b) {
+    return strcmp(((const lib_track *)a)->path, ((const lib_track *)b)->path);
+}
 
-static int cmp_ppath(const void *a, const void *b) { return strcmp((*(const lib_track *const *)a)->path, (*(const lib_track *const *)b)->path); }
+static int cmp_ppath(const void *a, const void *b) {
+    return strcmp((*(const lib_track *const *)a)->path, (*(const lib_track *const *)b)->path);
+}
 static const lib_track *cached(scan_t *s, const char *path, long long size, long long mtime) {
     lib_track k = {.path = path};
     const lib_track *kp = &k, **h = s->nold ? bsearch(&kp, s->old, (size_t)s->nold, sizeof *s->old, cmp_ppath) : NULL;
@@ -159,10 +179,6 @@ static lib_track dup_tags(pool *p, const lib_track *h) {   /* into another libra
     return t;
 }
 
-static int is_cue(const char *n) {                /* a cue sheet, or a SACD ISO: both list tracks */
-    size_t l = strlen(n);
-    return l > 4 && (!strcasecmp(n + l - 4, ".cue") || !strcasecmp(n + l - 4, ".iso"));
-}
 typedef struct { char *nm; unsigned char ty; } dent;
 static int cmp_dent(const void *a, const void *b) { return strcmp(((const dent *)a)->nm, ((const dent *)b)->nm); }
 
@@ -172,10 +188,14 @@ static void walk(scan_t *s, const char *dir, int depth, vec *out, volatile int *
     dent *names = NULL;
     int n = 0, cap = 0;
     struct dirent *x;
-    while ((x = readdir(d))) {
+    while ((x = readdir(d))) {                       /* out of memory: the folder's names so far */
         if (x->d_name[0] == '.') continue;
-        if (n == cap) names = realloc(names, sizeof *names * (size_t)(cap = cap ? cap * 2 : 64));
-        names[n++] = (dent){strdup(x->d_name), x->d_type};
+        if (n == cap) {
+            dent *g = realloc(names, sizeof *names * (size_t)(cap ? cap * 2 : 64));
+            if (!g) break;
+            names = g; cap = cap ? cap * 2 : 64;
+        }
+        if ((names[n].nm = strdup(x->d_name))) names[n++].ty = x->d_type;
     }
     qsort(names, (size_t)n, sizeof *names, cmp_dent);
     int dfd = dirfd(d);                              /* stat by name in this folder: no path walk per file */
@@ -189,7 +209,8 @@ static void walk(scan_t *s, const char *dir, int depth, vec *out, volatile int *
         for (int i = 0; i < n; i++) {
             if (out->n >= MAXT) break;
             const char *nm = names[i].nm;
-            int cue = is_cue(nm), folder = names[i].ty == DT_DIR, unknown = names[i].ty == DT_UNKNOWN || names[i].ty == DT_LNK;
+            int cue = dec_is_cue(nm), folder = names[i].ty == DT_DIR;
+            int unknown = names[i].ty == DT_UNKNOWN || names[i].ty == DT_LNK;
             if (pass == 0 ? !cue || folder : cue && !folder && !unknown) continue;
             if (!folder && !unknown && !dec_playable(nm)) continue;
             /* <card>/Android/data, /obb: phone apps' private files (a Spotify cache: 2.5 of 6.8 s of a rescan on the
@@ -217,14 +238,15 @@ static void walk(scan_t *s, const char *dir, int depth, vec *out, volatile int *
                 vpush(out, t);
                 continue;
             }
-            if (!ct) ct = malloc(sizeof *ct * 100);
+            if (!ct && !(ct = malloc(sizeof *ct * CUE_MAX))) continue;   /* out of memory: the sheet is left out */
             char album[256], perf[256], genre[256], tp[1400];
-            int nt = cue_read(p, album, sizeof album, perf, sizeof perf, ct, 100);
+            int nt = cue_read(p, album, sizeof album, perf, sizeof perf, ct, CUE_MAX);
             genre[0] = 0;
             if (nt > 0 && strcasecmp(p + strlen(p) - 4, ".iso")) cue_genre(p, genre, sizeof genre);
             for (int k = 0; k < nt; k++) {
-                refd = realloc(refd, sizeof *refd * (size_t)(nref + 1));
-                refd[nref++] = strdup(ct[k].file);
+                char **g = realloc(refd, sizeof *refd * (size_t)(nref + 1));   /* out of memory: the file is */
+                if (g && (g[nref] = strdup(ct[k].file))) nref++;            /* listed beside its cue too */
+                if (g) refd = g;
                 snprintf(tp, sizeof tp, "%s#%d", p, k + 1);
                 s->files++; (*progress)++;
                 lib_track t = {.path = pcopy(out->p, tp), .title = clean(out->p, ct[k].title, 0),
@@ -254,14 +276,20 @@ static int under(const char *path, const char *root) {
     return !strncmp(path, root, l) && path[l] == '/';
 }
 
-/* ---------------- tag cache: "rs2lib 1" then path size mtime track disc title artist album aartist genre ---------------- */
+/* ---------------- tag cache: "rs2lib 1" then path size mtime track disc title artist album aartist genre
+   ---------------- */
 enum { C_ALL, C_IN, C_OUT };                       /* entries of every card / of cards that are in / that are out */
 static vec cache_load(const char *cache, const char *roots, int which) {
     vec v = {.p = pool_new()};
+    if (!v.p) return v;                            /* out of memory: no cache */
     char r[1024], *rs[8];
     int nr = 0, in[8];
     snprintf(r, sizeof r, "%s", roots);
-    for (char *t = strtok(r, ":"); t && nr < 8; t = strtok(NULL, ":")) { in[nr] = lib_root_present(t); rs[nr++] = t; }
+    char *sp;                                                      /* strtok_r: the UI thread splits roots too */
+    for (char *t = strtok_r(r, ":", &sp); t && nr < 8; t = strtok_r(NULL, ":", &sp)) {
+        in[nr] = lib_root_present(t);
+        rs[nr++] = t;
+    }
     FILE *f = fopen(cache, "r");
     if (!f) return v;
     char *line = NULL;
@@ -271,7 +299,13 @@ static vec cache_load(const char *cache, const char *roots, int which) {
         line[strcspn(line, "\n")] = 0;
         char *fld[10];
         int k = 0;
-        for (char *p = line; k < 10; k++) { fld[k] = p; char *tab = strchr(p, '\t'); if (!tab) { k++; break; } *tab = 0; p = tab + 1; }
+        for (char *p = line; k < 10; k++) {
+            fld[k] = p;
+            char *tab = strchr(p, '\t');
+            if (!tab) { k++; break; }
+            *tab = 0;
+            p = tab + 1;
+        }
         if (k != 10 || fld[0][0] != '/') continue;
         if (which != C_ALL) {                       /* each card looked at once, above */
             int on = 0;
@@ -285,7 +319,7 @@ static vec cache_load(const char *cache, const char *roots, int which) {
     }
     free(line);
     fclose(f);
-    qsort(v.t, (size_t)v.n, sizeof *v.t, cmp_path);
+    if (v.n) qsort(v.t, (size_t)v.n, sizeof *v.t, cmp_path);   /* qsort(NULL, 0): undefined */
     return v;
 }
 
@@ -318,12 +352,18 @@ static int ck_next(ckey *k) {                      /* next key byte, 0 at the en
     if (!*s) return 0;
     if (*s >= 0xE4 && *s <= 0xE9 && (s[1] & 0xC0) == 0x80 && (s[2] & 0xC0) == 0x80) {
         unsigned c = (unsigned)(s[0] & 15) << 12 | (unsigned)(s[1] & 63) << 6 | (s[2] & 63);
-        if (c >= 0x4E00 && c < 0xA000 && py_of[c - 0x4E00]) { k->s += 3; k->py = py_syl[py_of[c - 0x4E00]]; return (unsigned char)*k->py++; }
+        if (c >= 0x4E00 && c < 0xA000 && py_of[c - 0x4E00]) {
+            k->s += 3;
+            k->py = py_syl[py_of[c - 0x4E00]];
+            return (unsigned char)*k->py++;
+        }
     }
     k->s++;
     return *s < 128 ? tolower(*s) : *s;
 }
+static __thread long n_cmp;                        /* string comparisons, this thread (lib_cli: the index's cost) */
 int lib_collate(const char *a, const char *b) {
+    n_cmp++;
     ckey x = {(const unsigned char *)a, NULL}, y = {(const unsigned char *)b, NULL};
     for (;;) {
         int p = ck_next(&x), q = ck_next(&y);
@@ -338,12 +378,41 @@ int lib_initial(const char *s) {
 }
 
 /* ---------------- index ---------------- */
+/* "Chapter 2" before "Chapter 10", no case */
+static int cmp_natural(const char *a, size_t la, const char *b, size_t lb) {
+    size_t i = 0, j = 0;
+    while (i < la && j < lb) {
+        if (isdigit((unsigned char)a[i]) && isdigit((unsigned char)b[j])) {   /* numbers by value */
+            while (i < la && a[i] == '0') i++;
+            while (j < lb && b[j] == '0') j++;
+            size_t ni = i, nj = j;
+            while (ni < la && isdigit((unsigned char)a[ni])) ni++;
+            while (nj < lb && isdigit((unsigned char)b[nj])) nj++;
+            if (ni - i != nj - j) return ni - i < nj - j ? -1 : 1;
+            int c = strncmp(a + i, b + j, ni - i);
+            if (c) return c;
+            i = ni; j = nj;
+            continue;
+        }
+        int c = tolower((unsigned char)a[i]) - tolower((unsigned char)b[j]);
+        if (c) return c;
+        i++; j++;
+    }
+    return (i < la) - (j < lb);
+}
+static int cmp_folder(const char *a, const char *b) {   /* the folders of two paths ("x.cue#3": the cue's) */
+    const char *ea = strrchr(a, '/'), *eb = strrchr(b, '/');
+    return cmp_natural(a, ea ? (size_t)(ea - a) : 0, b, eb ? (size_t)(eb - b) : 0);
+}
 static int cmp_track(const void *a, const void *b) {
-    const lib_track *x = a, *y = b;
-    int c = strcasecmp(x->dalb, y->dalb);
+    const lib_track *x = a, *y = b;              /* names are pooled: one pointer, one string (no compare) */
+    int c = x->dalb == y->dalb ? 0 : (n_cmp++, strcasecmp(x->dalb, y->dalb));
     if (!c) c = !x->album[0] - !y->album[0];     /* tagged before an untagged folder of that name */
-    if (!c) c = strcasecmp(x->gkey, y->gkey);    /* stock: by folder, then disc, track */
+    if (!c && x->gkey != y->gkey)                /* stock: folder, disc, track */
+        c = (n_cmp++, cmp_natural(x->gkey, strlen(x->gkey), y->gkey, strlen(y->gkey)));
     if (!c) c = (x->disc > y->disc) - (x->disc < y->disc);
+    if (!c) c = cmp_folder(x->path, y->path);    /* CFW: an album's subfolders one after another (CD1, CD2 without
+                                                    disc tags interleaved track by track); stock has no folder order */
     unsigned tx = x->track > 0 ? (unsigned)x->track : ~0u, ty = y->track > 0 ? (unsigned)y->track : ~0u;
     if (!c) c = (tx > ty) - (tx < ty);
     return c ? c : strcmp(x->path, y->path);
@@ -366,7 +435,9 @@ static int cmp_dir(const void *a, const void *b) {   /* by the folder a track's 
     int c = memcmp(x, y, nx < ny ? nx : ny);
     return c ? c : (nx > ny) - (nx < ny);
 }
-static int cmp_ci(const void *a, const void *b) { return lib_collate(*(const char *const *)a, *(const char *const *)b); }
+static int cmp_ci(const void *a, const void *b) {
+    return lib_collate(*(const char *const *)a, *(const char *const *)b);
+}
 
 typedef struct { const char *s; int at; } nm_s;
 static int cmp_nm(const void *a, const void *b) {   /* by name, then track order */
@@ -418,8 +489,10 @@ static const char *fmt_of(pool *p, const char *path) {   /* "FLAC"; a cue / ISO 
     return pstr(p, f);
 }
 
-static lib_t *index_build(vec *v) {               /* takes the tracks */
+static void index_free(lib_t *L);
+static lib_t *index_build(vec *v) {               /* takes the tracks; out of memory: NULL (the caller keeps its own) */
     lib_t *L = calloc(1, sizeof *L);
+    if (!L || !v->p) { free(L); free(v->t); pool_free(v->p); return NULL; }
     L->t = v->t; L->nt = v->n; L->pool = v->p;
     pool *p = v->p;
     for (int i = 0; i < L->nt; i++) {
@@ -450,6 +523,8 @@ static lib_t *index_build(vec *v) {               /* takes the tracks */
     L->ge = malloc(sizeof *L->ge * (size_t)(L->nt + 1));
     L->aa = malloc(sizeof *L->aa * (size_t)(L->nt + 1));
     L->fm = malloc(sizeof *L->fm * (size_t)(L->nt + 1));
+    nm_s *nm = malloc(sizeof *nm * (size_t)(L->nt + 1));
+    if (!L->al || !L->ar || !L->ge || !L->aa || !L->fm || !nm) { free(nm); index_free(L); return NULL; }
     for (int i = 0; i < L->nt; i++) {
         lib_track *t = &L->t[i];
         const lib_track *f = L->nal ? &L->t[L->al[L->nal - 1].first] : NULL;
@@ -457,11 +532,11 @@ static lib_t *index_build(vec *v) {               /* takes the tracks */
             (!t->album[0] && strcasecmp(f->gkey, t->gkey)))
             L->al[L->nal++] = (lib_album){t->dalb, NULL, 0, i, 0, 0};
         L->al[L->nal - 1].n++;
-        L->ge[L->nge++] = t->dgen;
-        if (t->aartist[0]) L->aa[L->naa++] = t->aartist;
-        L->fm[L->nfm++] = t->dfmt = fmt_of(p, t->path);
+        t->dfmt = fmt_of(p, t->path);             /* an album's tracks share these (pooled): each run once, not */
+        if (!L->nge || L->ge[L->nge - 1] != t->dgen) L->ge[L->nge++] = t->dgen;      /* 10000 sorted by uniq */
+        if (t->aartist[0] && (!L->naa || L->aa[L->naa - 1] != t->aartist)) L->aa[L->naa++] = t->aartist;
+        if (!L->nfm || L->fm[L->nfm - 1] != t->dfmt) L->fm[L->nfm++] = t->dfmt;
     }
-    nm_s *nm = malloc(sizeof *nm * (size_t)(L->nt + 1));
     for (int a = 0; a < L->nal; a++) {              /* shown artist; the Artists list is these */
         lib_album *al = &L->al[a];
         int k = 0, best = 0, bi = 0;                /* most frequent album artist, else artist (first on a tie) */
@@ -482,16 +557,19 @@ static lib_t *index_build(vec *v) {               /* takes the tracks */
     L->nge = uniq(L->ge, L->nge);
     L->naa = uniq(L->aa, L->naa);
     L->nfm = uniq(L->fm, L->nfm);
-    for (int i = 0; i < L->nt; i++) {
-        L->t[i].aa = L->t[i].aartist[0] ? find(L->aa, L->naa, L->t[i].aartist) : -1;
-        L->t[i].fm = find(L->fm, L->nfm, L->t[i].dfmt);
+    for (int i = 0; i < L->nt; i++) {               /* the track before had the same (pooled) name: its index */
+        const lib_track *q = i ? &L->t[i - 1] : NULL, *t = &L->t[i];
+        L->t[i].aa = !t->aartist[0] ? -1 : q && q->aartist == t->aartist ? q->aa : find(L->aa, L->naa, t->aartist);
+        L->t[i].fm = q && q->dfmt == t->dfmt ? q->fm : find(L->fm, L->nfm, t->dfmt);
     }
     qsort(L->al, (size_t)L->nal, sizeof *L->al, cmp_album);
     for (int a = 0; a < L->nal; a++) {
         lib_album *al = &L->al[a];
         al->art = find(L->ar, L->nar, al->artist);
         for (int i = al->first; i < al->first + al->n; i++) {
-            L->t[i].alb = a; L->t[i].art = al->art; L->t[i].gen = find(L->ge, L->nge, L->t[i].dgen);
+            L->t[i].alb = a; L->t[i].art = al->art;
+            L->t[i].gen = i > al->first && L->t[i - 1].dgen == L->t[i].dgen ? L->t[i - 1].gen
+                                                                             : find(L->ge, L->nge, L->t[i].dgen);
         }
     }
     const lib_track **by = malloc(sizeof *by * (size_t)(L->nt + 1));
@@ -501,7 +579,9 @@ static lib_t *index_build(vec *v) {               /* takes the tracks */
         for (int i = 0, j; i < L->nt; i = j) {
             int mixed = 0;
             for (j = i + 1; j < L->nt && !cmp_dir(&by[i], &by[j]); j++) mixed |= by[j]->alb != by[i]->alb;
-            if (mixed) for (int k = i; k < j; k++) if (L->al[by[k]->alb].first == by[k] - L->t) L->al[by[k]->alb].shared = 1;
+            if (mixed)
+                for (int k = i; k < j; k++)
+                    if (L->al[by[k]->alb].first == by[k] - L->t) L->al[by[k]->alb].shared = 1;
         }
     }
     L->song = malloc(sizeof *L->song * (size_t)(L->nt + 1));
@@ -529,15 +609,19 @@ int lib_genre_in(const lib_t *L, int album, int genre) {
 /* scan every present root; returns the new library, writes the cache (keeps entries of cards not present).
    Known tags come from `have` (the library on screen: the cache's entries for these cards) rather than a second
    copy read from the cache: a rescan holds two libraries, not three. */
-static lib_t *scan(const char *roots, const char *cache, volatile int *progress, int *files, int *reads, const lib_t *have) {
+static lib_t *scan(const char *roots, const char *cache, volatile int *progress, int *files, int *reads,
+                   const lib_t *have) {
     vec all = {0}, out = {.p = pool_new()}, keep = cache_load(cache, roots, C_OUT);
+    if (!out.p || !keep.p) { pool_free(out.p); pool_free(keep.p); free(keep.t); return NULL; }   /* out of memory */
     char r[1024];
     snprintf(r, sizeof r, "%s", roots);
     char *rs[8];
     int nr = 0;
-    for (char *t = strtok(r, ":"); t && nr < 8; t = strtok(NULL, ":")) rs[nr++] = t;
+    char *sp;
+    for (char *t = strtok_r(r, ":", &sp); t && nr < 8; t = strtok_r(NULL, ":", &sp)) rs[nr++] = t;
     if (!have) all = cache_load(cache, roots, C_IN);   /* tests (--libscan): nothing on screen */
-    else {   /* a card that is in now but was out when `have` was built (late mount, re-seat): its tags from the cache */
+    /* a card that is in now but was out when `have` was built (late mount, re-seat): its tags from the cache */
+    else {
         char back[1024] = "";
         for (int j = 0; j < nr; j++) {
             if (!lib_root_present(rs[j])) continue;
@@ -549,9 +633,12 @@ static lib_t *scan(const char *roots, const char *cache, volatile int *progress,
     }
     int nh = have ? have->nt : 0, n = nh + all.n;
     scan_t s = {.old = malloc(sizeof *s.old * (size_t)(n + 1)), .nold = n};
-    for (int i = 0; i < nh; i++) s.old[i] = &have->t[i];
-    for (int i = 0; i < all.n; i++) s.old[nh + i] = &all.t[i];
-    qsort(s.old, (size_t)n, sizeof *s.old, cmp_ppath);
+    if (!s.old) s.nold = 0;                        /* out of memory: no cached tags, every file is read again */
+    else {
+        for (int i = 0; i < nh; i++) s.old[i] = &have->t[i];
+        for (int i = 0; i < all.n; i++) s.old[nh + i] = &all.t[i];
+        qsort(s.old, (size_t)n, sizeof *s.old, cmp_ppath);
+    }
     for (int i = 0; i < nr; i++) if (lib_root_present(rs[i])) walk(&s, rs[i], 0, &out, progress);
     cache_save(cache, &out, &keep);                /* a card that is out keeps its tags for when it is back */
     pool_free(keep.p); pool_free(all.p);
@@ -564,7 +651,9 @@ static lib_t *scan(const char *roots, const char *cache, volatile int *progress,
 /* ---------------- state shared with the UI ---------------- */
 static pthread_mutex_t mu = PTHREAD_MUTEX_INITIALIZER;
 static lib_t *cur, *pending, empty;
-static volatile int busy, progress;
+static volatile int busy, progress, s_tid, s_lost;   /* s_tid: the scan thread (hw_thread_gone); s_lost: the kernel
+                                                      ended one, a rescan would likely die at the same file and leak
+                                                      again (its memory and open folders): none until a restart */
 static char s_roots[1024], s_cache[600];
 static const lib_t *s_have;                        /* the shown library, read by the scan: lib_poll frees it only
                                                       after this scan is in, and no scan starts while one waits */
@@ -579,19 +668,21 @@ void lib_init(const char *roots, const char *cache) {   /* only cards that are i
 
 static void *scan_thread(void *u) {
     (void)u;
+    s_tid = hw_tid();
+    pthread_setname_np(pthread_self(), "rs2-scan");
     setpriority(PRIO_PROCESS, (id_t)syscall(SYS_gettid), 10);   /* below playback and the UI */
     lib_t *L = scan(s_roots, s_cache, &progress, NULL, NULL, s_have);
     pthread_mutex_lock(&mu);
     index_free(pending);
     pending = L;
-    busy = 0;
+    busy = s_tid = 0;
     pthread_mutex_unlock(&mu);
     return NULL;
 }
 
 int lib_scan_start(const char *roots, const char *cache) {
     pthread_mutex_lock(&mu);
-    int wait = busy || pending;                    /* a finished scan not adopted yet: lib_poll first */
+    int wait = busy || pending || s_lost;          /* a finished scan not adopted yet: lib_poll first */
     pthread_mutex_unlock(&mu);
     if (wait) return 0;
     s_have = cur;
@@ -604,7 +695,13 @@ int lib_scan_start(const char *roots, const char *cache) {
     return 1;
 }
 
-int lib_scanned(void) { return busy ? progress : -1; }
+int lib_scanned(void) {                            /* a scan the kernel ended: the shown library stays */
+    pthread_mutex_lock(&mu);                       /* the scan clears s_tid under mu before it exits: a normal end */
+    if (busy && hw_thread_gone(s_tid, "library scan")) { busy = s_tid = 0; s_lost = 1; }   /* never looks gone */
+    pthread_mutex_unlock(&mu);
+    return busy ? progress : -1;
+}
+int lib_scan_lost(void) { return s_lost; }
 
 int lib_poll(void) {
     pthread_mutex_lock(&mu);
@@ -621,7 +718,8 @@ int lib_cli(const char *roots, const char *cache) {
     int files = 0, reads = 0;
     volatile int pr = 0;
     lib_t *L = scan(roots, cache, &pr, &files, &reads, NULL);
-    fprintf(stderr, "scan files=%d read=%d\n", files, reads);
+    fprintf(stderr, "scan files=%d read=%d cmp=%ld\n", files, reads, n_cmp);
+    if (!L) { fprintf(stderr, "scan: out of memory\n"); return 1; }
     for (int a = 0; a < L->nal; a++) {
         const lib_album *al = &L->al[a];
         printf("album\t%s\t%s\t%d\t%s\n", al->name, al->artist, al->n, al->shared ? "shared" : "own");

@@ -1,7 +1,7 @@
-"""Boot art for the NAND rootfs: the "Eval" boot logo (replaces HiBy's /etc/logo*.jpeg). Graphite palette of
-rs2player (logo2.py).
+"""Boot art for the NAND rootfs: the PRAXIS boot logo (bootlogo.py; replaces HiBy's /etc/logo*.jpeg).
 
-logo:    stock's exact format — BMP, 66-byte header, BI_BITFIELDS RGB565, 480x800 bottom-up (cmd_jpeg_display reads it)
+logo:    stock's exact format: BMP, 66-byte header, BI_BITFIELDS RGB565, 480x800 bottom-up
+         (cmd_jpeg_display reads it)
 usage: python3 bootart.py OUTDIR   -> OUTDIR/logo.bmp
 """
 import os, struct, sys
@@ -13,9 +13,9 @@ STOCK_HEADER = bytes.fromhex('424d42b80b00000000004200000028000000e0010000200300
 
 
 def logo565():
-    """the boot logo as RGB565 values, top-down: logo2's supergraphic, grain + Bayer dither (no 565 banding)"""
-    import logo2
-    q = logo2.to565(logo2.render())
+    """the boot logo as RGB565 values, top-down: grain + Bayer dither (no 565 banding)"""
+    import bootlogo
+    q = bootlogo.to565(bootlogo.render())
     return [int(r) << 11 | int(g) << 5 | int(b) for r, g, b in q.reshape(-1, 3)]
 
 

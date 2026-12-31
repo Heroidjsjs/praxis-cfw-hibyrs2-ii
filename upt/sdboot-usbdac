@@ -1,24 +1,20 @@
 #!/bin/sh
-# /etc/sdboot/usbdac on [1|0] | off (CFW player image) — USB mode, as stock hiby_player's system_if_usb_select_device
+# /etc/sdboot/usbdac on | off (CFW player image) — USB mode, as stock hiby_player's system_if_usb_select_device
 # (@0x477c60): DAC = the stock gadget script with the stock product values (usr/resource/config.json: vid 0x32BB,
 # dac_pid 0x0004, company HiBy, device RS2II). Native DSD left on, as stock (ot_devices "analog" DSDMode 1 -> "on"
 # @0x731e80; f_uac_sa's dsd_native_enable defaults to on and is read at bind and at set_alt, so it is not touched);
 # rs2player sends native DSD to the DAC as DoP, and DoP from the host as it comes.
 # The UDC takes one gadget: the CFW's adb gadget goes while the DAC is on, and comes back when it is off.
-# on's second argument: stock "USB DAC feedback" -> f_uac_sa/dynamic_feedback (the kernel takes a number, != 0 = on;
-# its default is 1).
 ADB=${USBDAC_ADB:-/etc/init.d/adb/S440adb}
 UAC=${USBDAC_UAC:-/usr/bin/uac_device_config.sh}
-FEEDBACK=${USBDAC_FEEDBACK:-/sys/class/android_usb/f_uac_sa/dynamic_feedback}
 case "${1:-}" in
     on)
         "$ADB" stop >/dev/null 2>&1
         "$UAC" -v 0x32BB -p 0x0004 -m "HiBy" -n "RS2II" start || { "$ADB" start >/dev/null 2>&1; exit 1; }
-        case "${2:-1}" in 0) echo 0 ;; *) echo 1 ;; esac > "$FEEDBACK" 2>/dev/null
         exit 0 ;;
     off)
         "$UAC" -v 0x32BB -p 0x0004 -m "HiBy" -n "RS2II" stop
         "$ADB" start >/dev/null 2>&1
         exit 0 ;;
 esac
-echo "usage: $0 on [1|0] | off" >&2; exit 64
+echo "usage: $0 on | off" >&2; exit 64

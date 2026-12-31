@@ -142,7 +142,8 @@ static void sink_drain(sink_t *s, int gap) {     /* gap: the gapless-off pause (
 
 static unsigned sink_bits(const sink_t *s) { return s->f ? 32 : s->bytes == 2 ? 16 : 32 - s->shift; }
 
-/* ---------------- EQ: 10 peaking biquads (RBJ, Q 1.41), preamp = -max boost ---------------- */
+/* ---------------- EQ: 10 peaking biquads (RBJ, Q 1.41), preamp = -max boost - 3 dB, PCM up to 48 kHz
+   ---------------- */
 const int eq_freq[EQ_BANDS] = {31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000};
 static int eq_on, eq_db[EQ_BANDS], eq_ver;   /* guarded by mu */
 static int ms_on, ms_v[MSEB_N], ms_ver;      /* guarded by mu */
@@ -166,13 +167,13 @@ static bq_t rbj(int type, double f, double gain_db, double Q, unsigned rate) {  
 static void peq_setup(eq_t *q, const peq_t *p, unsigned rate) {
     q->nb = 0; q->rate = rate;
     memset(q->z, 0, sizeof q->z);
-    for (int i = 0; p->on && i < PEQ_BANDS; i++) {
-        if (!p->gain10[i] || p->freq[i] <= 0 || p->freq[i] >= rate * 0.45) continue;
-        q->bq[q->nb++] = rbj(p->type[i], p->freq[i], p->gain10[i] / 10.0, p->q100[i] > 0 ? p->q100[i] / 100.0 : 0.707, rate);
+    for (int i = 0; i < PEQ_BANDS; i++) {              /* stock: a band acts only when switched on (callers: PEQ on) */
+        if (!p->en[i] || !p->gain10[i] || p->freq[i] <= 0 || p->freq[i] >= rate * 0.45) continue;
+        q->bq[q->nb++] = rbj(p->type[i], p->freq[i], p->gain10[i] / 10.0,
+                             p->q100[i] > 0 ? p->q100[i] / 100.0 : 0.707, rate);
     }
-    q->pre = p->on ? pow(10, p->pre10 / 200.0) : 1;
-    if (q->pre == 1 && !q->nb) q->nb = 0;
-    else if (!q->nb) q->bq[q->nb++] = (bq_t){1, 0, 0, 0, 0};   /* pre-amp only */
+    q->pre = pow(10, p->pre10 / 200.0);
+    if (!q->nb && q->pre != 1) q->bq[q->nb++] = (bq_t){1, 0, 0, 0, 0};   /* pre-amp only */
 }
 
 /* ---------------- DSD -> PCM (stock "DSD output mode: PCM", hiby_player's dsdpcm_conv) ----------------
@@ -184,7 +185,8 @@ static void peq_setup(eq_t *q, const peq_t *p, unsigned rate) {
 #define D2P_K 64
 typedef struct {
     int32_t tab[2 * D2P_K][16];                  /* tab[2k][lo nibble of byte k back], tab[2k + 1][hi nibble] */
-    uint16_t lo[2][2 * D2P_K], hi[2][2 * D2P_K];  /* history as byte offsets into a table row, stored at pos and pos + K */
+    /* history as byte offsets into a table row, stored at pos and pos + K */
+    uint16_t lo[2][2 * D2P_K], hi[2][2 * D2P_K];
     int dsd, D, K, pos, cnt;
 } d2p_t;
 
@@ -200,7 +202,8 @@ static void d2p_setup(d2p_t *c, int dsd) {
     double fs = dsd * 44100.0, fc = dsd >= 256 ? 60000 : 50000, sum = 0;
     for (int n = 0; n < N; n++) {
         double x = n - (N - 1) / 2.0, t = 2 * fc / fs * x;
-        h[n] = (t == 0 ? 1 : sin(M_PI * t) / (M_PI * t)) * (0.42 - 0.5 * cos(2 * M_PI * n / (N - 1)) + 0.08 * cos(4 * M_PI * n / (N - 1)));
+        h[n] = (t == 0 ? 1 : sin(M_PI * t) / (M_PI * t)) *
+               (0.42 - 0.5 * cos(2 * M_PI * n / (N - 1)) + 0.08 * cos(4 * M_PI * n / (N - 1)));
         sum += h[n];
     }
     for (int k = 0; k < 2 * c->K; k++)           /* bit 0 of the newest byte = newest tap */
@@ -240,24 +243,30 @@ static unsigned d2p_run(d2p_t *c, const int32_t *in, unsigned frames, int32_t *o
     return n;
 }
 
-double eng_dvol_gain(int pct) { return pct <= 0 ? 0 : pct >= 100 ? 1 : pow(10, -(100 - pct) * 0.6 / 20); }
+/* digital volume curve: 100 % = 0 dB, 0.6 dB per %, 0 = mute */
+static double eng_dvol_gain(int pct) { return pct <= 0 ? 0 : pct >= 100 ? 1 : pow(10, -(100 - pct) * 0.6 / 20); }
 
+/* stock graphic_equalizer: only PCM up to 48 kHz (set-format @0x4810c4: bypassed from 48001 Hz; the UI too, @0x50a838);
+   pre-gain = -(the largest boost) - 3 dB (@0x4808b4, 3.0 @0x7e8b60), so on and flat is -3 dB, not bit-perfect */
 static void eq_setup(eq_t *q, const int *db, unsigned rate) {
     int mx = 0;
-    q->nb = 0; q->rate = rate;
+    q->nb = 0; q->rate = rate; q->pre = 1;
     memset(q->z, 0, sizeof q->z);
+    if (rate > 48000) return;
     for (int i = 0; i < EQ_BANDS; i++) {
         if (!db[i] || eq_freq[i] >= rate * 0.45) continue;
         if (db[i] > mx) mx = db[i];
         double A = pow(10, db[i] / 40.0), w = 2 * M_PI * eq_freq[i] / rate, al = sin(w) / (2 * 1.41), a0 = 1 + al / A;
-        q->bq[q->nb++] = (bq_t){(1 + al * A) / a0, -2 * cos(w) / a0, (1 - al * A) / a0, -2 * cos(w) / a0, (1 - al / A) / a0};
+        q->bq[q->nb++] = (bq_t){(1 + al * A) / a0, -2 * cos(w) / a0, (1 - al * A) / a0, -2 * cos(w) / a0,
+                                (1 - al / A) / a0};
     }
-    q->pre = pow(10, -mx / 20.0);
+    q->pre = pow(10, (-mx - 3) / 20.0);
+    if (!q->nb) q->bq[q->nb++] = (bq_t){1, 0, 0, 0, 0};          /* flat: the headroom alone */
 }
 
 /* ponytail: double precision, <=10 biquads x 2 ch per frame; measure on the X1600E before trusting it at 384 kHz */
 static void eq_run(eq_t *q, int32_t *b, unsigned frames) {
-    if (!q->nb) return;                          /* all bands flat: untouched, bit-perfect */
+    if (!q->nb) return;                          /* nothing to do (EQ above 48 kHz, PEQ flat at 0 dB pre-amp) */
     for (unsigned i = 0; i < frames * 2; i++) {
         int c = (int)(i & 1);
         double x = b[i] / 2147483648.0 * q->pre;
@@ -280,7 +289,7 @@ static char **list;
 static int nlist, idx, state = ENG_STOP, reload, out_ver;
 static double seek_req = -1;
 static uint64_t start_req;        /* resume: first frame of the next opened track */
-static int g_bal, g_rg, g_ver, g_dsd_pcm, g_dsd_gain, g_fade, g_dvol = -1, fade_in, pausing, g_gapless = 1;
+static int g_bal, g_rg, g_ver, g_dsd_pcm, g_dsd_gain, g_fade, g_dvol = -1, fade_in, pausing, g_gapless;
 static peq_t g_peq;
 static int peq_ver;
 /* Stock "Crossfade" (setting 50 -> @0x441920: player cmd 529 track fade, 530 seek fade = the setting's 3000, 531 pause
@@ -292,29 +301,89 @@ static int peq_ver;
 #define FADE_TRACK_MS 3000
 static eng_status st;
 static int pmode;                 /* ENG_ORDER, ENG_LOOP_ALL, ENG_REPEAT_ONE, ENG_SHUFFLE */
+static int pwrap = 1;             /* loop all: the list end wraps (0: stops, the UI plays the next album / folder) */
 static unsigned seed = 1;
+static shuf_t shuf;               /* the shuffle play order (guarded by mu) */
+static unsigned shuf_ver;         /* bumped on every new order: the UI saves it then (stock 1.3 shuffle_order.bin) */
 
-/* next track index or -1 (stop). manual = Next pressed (repeat-one then moves on, like the stock player).
-   ponytail: shuffle draws at random (never the same track twice in a row); a shuffled play order would avoid
-   repeats across the whole list */
-int eng_pick(int mode, int n, int i, int manual, unsigned *sd) {
+/* stock shuffle (@0x439854 / 0x439a10, order built by 0x439420): a play order over the whole list, the current track
+   first; no track plays twice until all have, then a new order that doesn't start with the track just played.
+   Previous steps back through it (eng_prev). Deliberate difference: a one-track list stops at its end (stock would
+   repeat it; the owner: a lone track never repeats by itself) */
+static void shuf_new(shuf_t *sh, int n, int first, int avoid, unsigned *sd) {
+    if (sh->n != n) { free(sh->o); sh->o = malloc(sizeof *sh->o * (size_t)n); sh->n = sh->o ? n : 0; }
+    if (!sh->o) return;
+    for (int k = 0; k < n; k++) sh->o[k] = k;
+    shuf_ver++;
+    for (int k = n - 1; k > 0; k--) {
+        int j = (int)(rand_r(sd) % (unsigned)(k + 1)), t = sh->o[k];
+        sh->o[k] = sh->o[j];
+        sh->o[j] = t;
+    }
+    for (int k = 0; k < n; k++)
+        if (sh->o[k] == first) { sh->o[k] = sh->o[0]; sh->o[0] = first; }
+    if (sh->o[0] == avoid) { sh->o[0] = sh->o[n - 1]; sh->o[n - 1] = avoid; }
+    sh->pos = 0;
+}
+
+/* next track index or -1 (stop). manual = Next pressed (repeat-one then moves on, like the stock player) */
+int eng_pick(int mode, int n, int i, int manual, unsigned *sd, shuf_t *sh) {
     if (n <= 0) return -1;
     switch (mode) {
     case ENG_LOOP_ALL: return (i + 1) % n;
     case ENG_REPEAT_ONE: return manual ? (i + 1) % n : i;
-    case ENG_SHUFFLE: {
+    case ENG_SHUFFLE:
         if (n == 1) return manual ? 0 : -1;
-        int r = (int)(rand_r(sd) % (unsigned)(n - 1));
-        return r >= i ? r + 1 : r;
-    }
+        if (sh->n != n || sh->pos < 0 || sh->pos >= n || sh->o[sh->pos] != i) shuf_new(sh, n, i, -1, sd);
+        if (!sh->o) return -1;
+        if (++sh->pos >= n) shuf_new(sh, n, -1, i, sd);           /* all played: a new order */
+        return sh->o ? sh->o[sh->pos] : -1;
     default: return i + 1 < n ? i + 1 : -1;
     }
 }
 
-void eng_set_mode(int m) { pthread_mutex_lock(&mu); pmode = m; pthread_cond_broadcast(&wake); pthread_mutex_unlock(&mu); }
+/* the shuffle order of the queue playing: a copy (free it) when it changed since *ver, else NULL */
+int *eng_shuffle_get(int *n, unsigned *ver) {
+    int *o = NULL;
+    pthread_mutex_lock(&mu);
+    if (shuf.o && shuf.n == nlist && shuf_ver != *ver && (o = malloc(sizeof *o * (size_t)shuf.n))) {
+        memcpy(o, shuf.o, sizeof *o * (size_t)shuf.n);
+        *n = shuf.n; *ver = shuf_ver;
+    }
+    pthread_mutex_unlock(&mu);
+    return o;
+}
+
+/* a saved order back (resume): taken only when it is an order of this queue's tracks; play goes on from the current
+   one */
+void eng_shuffle_set(const int *o, int n) {
+    pthread_mutex_lock(&mu);
+    char *seen = n == nlist && n > 1 ? calloc((size_t)n, 1) : NULL;
+    int ok = seen != NULL, pos = -1;
+    for (int k = 0; ok && k < n; k++) {
+        ok = o[k] >= 0 && o[k] < n && !seen[o[k]];
+        if (ok) seen[o[k]] = 1;
+        if (o[k] == idx) pos = k;
+    }
+    free(seen);
+    if (ok && shuf.n != n) { free(shuf.o); shuf.o = malloc(sizeof *o * (size_t)n); shuf.n = shuf.o ? n : 0; }
+    if (ok && shuf.n == n) {                         /* a whole order holds the current track */
+        memcpy(shuf.o, o, sizeof *o * (size_t)n);
+        shuf.pos = pos; shuf_ver++;
+    }
+    pthread_mutex_unlock(&mu);
+}
+
+void eng_set_mode(int m) {
+    pthread_mutex_lock(&mu);
+    pmode = m;
+    pthread_cond_broadcast(&wake);
+    pthread_mutex_unlock(&mu);
+}
+void eng_wrap_set(int on) { pthread_mutex_lock(&mu); pwrap = on; pthread_mutex_unlock(&mu); }
 
 /* channel gains (linear) for a track; ReplayGain is held below the tagged peak so it never clips */
-void eng_gain_for(int bal, int rgm, const float *rg, const unsigned char *has, double *gl, double *gr) {
+static void eng_gain_for(int bal, int rgm, const float *rg, const unsigned char *has, double *gl, double *gr) {
     double g = 1;
     int k = rgm == 2 && has[2] ? 2 : rgm ? 0 : -1;        /* album falls back to track gain */
     if (k >= 0 && has[k]) {
@@ -339,9 +408,24 @@ static void gain_run(int32_t *b, unsigned frames, double gl, double gr, double *
     }
 }
 
-static void fail_next(const char *fmt, const char *arg) {   /* call with mu held: report, skip to the next track */
+/* call with mu held: report, go on as Next would (the play mode decides), as stock (@0x4380f8-0x438218: message
+   "next"); 3 failures in a row, or every track of the list, stop it. Stock's 1 s wait + toast: the error line here */
+static int nfail;
+static void fail_next(const char *fmt, const char *arg) {
     snprintf(st.err, sizeof st.err, fmt, arg);
-    if (idx + 1 < nlist) { idx++; reload = 1; } else state = ENG_STOP;
+    int nx = ++nfail >= 3 || nfail >= nlist ? -1 : eng_pick(pmode, nlist, idx, 1, &seed, &shuf);
+    if (nx >= 0) { idx = nx; reload = 1; } else { state = ENG_STOP; nfail = 0; }
+}
+
+/* stock's order for both chains (playback @0x47f0f8, USB DAC @0x732960): PEQ, then the graphic EQ; each filter set
+   rebuilt when its settings (version) or the rate changed. pq_seen: the PEQ version pq was built for */
+static void eq_stage(eq_t *pq, int *pq_seen, const peq_t *peq, int pv, eq_t *q, int eon, int ev, const int *db,
+                     unsigned rate, int32_t *b, unsigned n) {
+    if (peq->on) {
+        if (*pq_seen != pv || pq->rate != rate) { peq_setup(pq, peq, rate); *pq_seen = pv; }
+        eq_run(pq, b, n);
+    }
+    if (eon) { if (q->ver != ev || q->rate != rate) { eq_setup(q, db, rate); q->ver = ev; } eq_run(q, b, n); }
 }
 
 /* ---------------- USB DAC, as stock (usb_dac_init @0x731f60, stream thread @0x730d80) ----------------
@@ -356,6 +440,7 @@ static void fail_next(const char *fmt, const char *arg) {   /* call with mu held
    to DoP, two DoP frames per host frame (16 bits each, earliest byte in bits 23..16), at twice the host's rate
    (the gadget's 384 kHz top = DSD256 = DoP 705.6 kHz).
    Tests: "fake:FILE" = the file holds format, rate, bits (3 x int32) then frames; its end = the stream's end. */
+static const char NOPORT[] = "Nothing plugged in";   /* the paused-for-no-port reason (run) */
 static char g_uac[256];                  /* guarded by mu */
 static int uac_ver, uac_thread;
 static eng_uac_t ust;                    /* guarded by mu */
@@ -369,13 +454,19 @@ static unsigned eng_uac_native_dop(const uint8_t *in, unsigned frames, int32_t *
     return frames * 2;
 }
 
-int eng_uac_is_dop(const int32_t *st, unsigned frames) {
-    if (frames < 16) return -1;                          /* too little to tell */
-    unsigned m = ((uint32_t)st[0] >> 24) & 0xff;
-    if (m != 0x05 && m != 0xfa) return 0;
-    for (unsigned i = 0; i < frames; i++, m ^= 0x05 ^ 0xfa)
-        if ((((uint32_t)st[2 * i] >> 24) & 0xff) != m || (((uint32_t)st[2 * i + 1] >> 24) & 0xff) != m) return 0;
-    return 1;
+/* stock's DoP detect (@0x731164-0x7312b8): only at 176.4 / 352.8 kHz (DoP DSD64 / DSD128), the first 33 frames (66
+   words) of a read: a zero word -> can't tell (the state stays: silence at a stream's edges doesn't flip it), another
+   top byte -> PCM, at least 32 words of each marker -> DoP. 1 DoP, 0 PCM, -1 can't tell */
+static int eng_uac_is_dop(unsigned rate, const int32_t *fr, unsigned frames) {
+    if ((rate != 176400 && rate != 352800) || frames < 33) return rate == 176400 || rate == 352800 ? -1 : 0;
+    int n5 = 0, nf = 0;
+    for (unsigned i = 0; i < 66; i++) {
+        uint32_t w = (uint32_t)fr[i];
+        if (!w) return -1;
+        unsigned m = w >> 24;
+        if (m == 0x05) n5++; else if (m == 0xfa) nf++; else return 0;
+    }
+    return n5 >= 32 && nf >= 32;
 }
 
 static int uac_changed(int v) { pthread_mutex_lock(&mu); int c = v != uac_ver; pthread_mutex_unlock(&mu); return c; }
@@ -415,6 +506,9 @@ static void *uac_run(void *arg) {
             continue;
         }
         uac_state(0, 0, 0, NULL, NULL);
+        static eq_t q, pq;
+        q.ver = pq.ver = -1;
+        unsigned last_mark = 0xfa;                                      /* the last DoP frame's marker */
         while (!uac_changed(v)) {
             int on = 0, info[16] = {0};
             if (fake) on = read(fd, info, 12) == 12;
@@ -435,8 +529,23 @@ static void *uac_run(void *arg) {
                 int32_t *src = buf;
                 if (native) { frames = eng_uac_native_dop((const uint8_t *)buf, frames, dbuf); src = dbuf; }
                 else {
-                    int d = eng_uac_is_dop(buf, frames);
+                    int d = eng_uac_is_dop(rate, buf, frames);
                     if (d >= 0 && d != dop) { dop = d; sink_close(&s); uac_state(1, rate, dop, info, NULL); }
+                }
+                if (!dop) {          /* stock's DAC chain (@0x732960): the user's PEQ and graphic EQ on PCM, live */
+                    pthread_mutex_lock(&mu);
+                    int eon = eq_on, ev = eq_ver, db[EQ_BANDS], pv = peq_ver;
+                    memcpy(db, eq_db, sizeof db);
+                    peq_t peq = g_peq;
+                    pthread_mutex_unlock(&mu);
+                    eq_stage(&pq, &pq.ver, &peq, pv, &q, eon, ev, db, rate, buf, frames);
+                }
+                if (OUTS[OUT_ANALOG].card == 0 && !hw_port_set()) {   /* nothing plugged: the board is unpowered and
+                                       streaming to it resets the DAP (stock routes S/PDIF then); the host's audio is
+                                       dropped */
+                    if (s.rate) sink_close(&s);
+                    uac_state(1, out_rate, dop, info, NOPORT);
+                    continue;
                 }
                 if (s.rate != out_rate) {
                     char err[160] = "";
@@ -450,6 +559,19 @@ static void *uac_run(void *arg) {
                 for (unsigned k = 0; k < frames; k += CHUNK) {
                     unsigned m = frames - k < CHUNK ? frames - k : CHUNK;
                     if (sink_write(&s, src + 2 * k, m)) { sink_close(&s); break; }
+                }
+                if (frames) last_mark = (uint32_t)src[2 * (frames - 1)] >> 24;
+            }
+            if (dop && s.rate) {         /* stock (@0x7314d8): a DSD stream ends in DSD silence (0x69), no click */
+                static int32_t sil[CHUNK * 2];
+                for (unsigned k = 0; k < CHUNK; k++) {       /* the markers go on alternating */
+                    uint32_t m = ((k & 1) != 0) == (last_mark == 0xfa) ? 0xfau : 0x05u;
+                    sil[2 * k] = sil[2 * k + 1] = (int32_t)(m << 24 | 0x696900u);
+                }
+                for (unsigned left = out_rate / 25; left; ) {          /* 40 ms */
+                    unsigned m = left < CHUNK ? left & ~1u : CHUNK;
+                    if (!m || sink_write(&s, sil, m)) break;
+                    left -= m;
                 }
             }
             sink_stop(&s);
@@ -478,7 +600,6 @@ void eng_uac_set(const char *dev) {
 
 void eng_uac_get(eng_uac_t *u) { pthread_mutex_lock(&mu); *u = ust; pthread_mutex_unlock(&mu); }
 
-static const char NOPORT[] = "Nothing plugged in";   /* the paused-for-no-port reason (run) */
 static void *run(void *arg) {
     (void)arg;
     static dec_t d;
@@ -524,7 +645,11 @@ static void *run(void *arg) {
             if (path[0]) {
                 if (dec_open(&d, path) == 0) {
                     open = 1;
+                    /* resume: seek before the lock (card I/O; the UI polls st) */
+                    int at = start && start < d.total;
+                    if (at) dec_seek(&d, start);
                     pthread_mutex_lock(&mu);
+                    nfail = 0;
                     snprintf(st.path, sizeof st.path, "%s", path);
                     snprintf(st.title, sizeof st.title, "%s", d.title);
                     snprintf(st.artist, sizeof st.artist, "%s", d.artist);
@@ -532,7 +657,7 @@ static void *run(void *arg) {
                     snprintf(st.codec, sizeof st.codec, "%s", d.codec);
                     st.rate = d.rate; st.bits = d.bits; st.ch = d.ch; st.dsd = d.dsd; st.len = d.total; st.pos = 0;
                     if (strcmp(st.err, NOPORT)) st.err[0] = 0;     /* a new track keeps "nothing plugged" */
-                    if (start && start < d.total) { dec_seek(&d, start); st.pos = start; }
+                    if (at) st.pos = start;
                     pthread_mutex_unlock(&mu);
                     gain_seen = -1;
                 } else {
@@ -578,14 +703,16 @@ static void *run(void *arg) {
         if (!pcm_dsd) cv_on = 0;
         /* track fades: stock only for tracks of at least fade in + fade out */
         int tf = fade && !dop && d.rate && d.total >= (uint64_t)d.rate * 2 * FADE_TRACK_MS / 1000;
-        if (rl || sk >= 0) {                                    /* a track starts (natural or picked) / a seek: fade in */
+        /* a track starts (natural or picked) / a seek: fade in */
+        if (rl || sk >= 0) {
             fg = tf ? 0 : 1;
             fstep = 1000.0 / (FADE_TRACK_MS * (double)orate);
         } else if (fin && fade && !dop) {                       /* resume */
             fg = 0;
             fstep = 1000.0 / (FADE_PAUSE_MS * (double)orate);
         }
-        if (fin) sink_stop(&s);              /* skip / seek / play: the queued old audio goes at once (natural changes keep it) */
+        /* skip / seek / play: the queued old audio goes at once (natural changes keep it) */
+        if (fin) sink_stop(&s);
         if (!fade || dop) fg = 1;
         /* same rate + same DoP-ness + same output keeps the PCM open: gapless across tracks */
         if (s.rate != orate || s.dop != (unsigned)dop || sink_ver != ov) {
@@ -602,15 +729,16 @@ static void *run(void *arg) {
             }
             pthread_mutex_lock(&mu); st.out_bits = sink_bits(&s); pthread_mutex_unlock(&mu);
         }
-        pthread_mutex_lock(&mu); st.d2p = (unsigned)pcm_dsd; pthread_mutex_unlock(&mu);
-        pthread_mutex_lock(&mu); uint64_t pos0 = st.pos; pthread_mutex_unlock(&mu);
+        pthread_mutex_lock(&mu); st.d2p = (unsigned)pcm_dsd; uint64_t pos0 = st.pos; pthread_mutex_unlock(&mu);
         unsigned n = dec_read(&d, CHUNK, buf), src = n;
         if (!n) {
             pthread_mutex_lock(&mu);
-            int nx = eng_pick(pmode, nlist, idx, 0, &seed);
+            int nx = eng_pick(pmode, nlist, idx, 0, &seed, &shuf);
+            if (pmode == ENG_LOOP_ALL && !pwrap && idx == nlist - 1) nx = -1;
             if (nx >= 0) { idx = nx; reload = 1; } else { state = ENG_STOP; st.pos = 0; }
             pthread_mutex_unlock(&mu);
-            if (!gapless || nx < 0) sink_drain(&s, !gapless && nx >= 0);   /* gapless off: stop between tracks; queue end: play the tail */
+            /* gapless off: stop between tracks; queue end: play the tail */
+            if (!gapless || nx < 0) sink_drain(&s, !gapless && nx >= 0);
             if (s.f) fflush(s.f);
             continue;
         }
@@ -620,15 +748,10 @@ static void *run(void *arg) {
             if (ms_seen != mver || ms.rate != orate) { mseb_set(&ms, mv, orate); ms_seen = mver; }
             mseb_run(&ms, o, n);
         }
-        if (eon && !dop) {                       /* DoP words must reach the DAC untouched */
-            if (q.ver != ev || q.rate != orate) { eq_setup(&q, db, orate); q.ver = ev; }
-            eq_run(&q, o, n);
-        }
-        if (peq.on && !dop) {
-            if (pq_seen != pv || pq.rate != orate) { peq_setup(&pq, &peq, orate); pq_seen = pv; }
-            eq_run(&pq, o, n);
-        }
-        if (!dop) {                              /* balance / ReplayGain / digital volume / fades; neutral = untouched */
+        /* stock chain (@0x47f0f8, names @0x906930): MSEB -> PEQ -> graphic EQ; DoP words reach the DAC untouched */
+        if (!dop) eq_stage(&pq, &pq_seen, &peq, pv, &q, eon, ev, db, orate, o, n);
+        /* balance / ReplayGain / digital volume / fades; neutral = untouched */
+        if (!dop) {
             if (gain_seen != gv + 1000 * ov) {
                 eng_gain_for(bal, rgm, d.rg, d.rg_has, &gl, &gr);
                 if (out != OUT_ANALOG && dvol >= 0) { gl *= eng_dvol_gain(dvol); gr *= eng_dvol_gain(dvol); }
@@ -719,8 +842,19 @@ void eng_play_list_at(char *const *paths, int n, int i, uint64_t frame, int paus
     for (int k = 0; k < nlist; k++) free(list[k]);
     free(list);
     list = calloc(n ? n : 1, sizeof *list);
-    for (int k = 0; k < n; k++) list[k] = strdup(paths[k]);
-    nlist = n; idx = i; state = paused ? ENG_PAUSE : ENG_PLAY; reload = 1; seek_req = -1; start_req = frame;
+    int ok = list != NULL;
+    for (int k = 0; ok && k < n; k++) ok = (list[k] = strdup(paths[k])) != NULL;
+    if (!ok) {                                        /* out of memory: an empty queue, not a NULL to read later */
+        for (int k = 0; list && k < n; k++) free(list[k]);
+        free(list); list = NULL; n = 0;
+    }
+    nlist = n;
+    idx = i;
+    state = !ok ? ENG_STOP : paused ? ENG_PAUSE : ENG_PLAY;
+    reload = 1;
+    seek_req = -1;
+    start_req = frame;
+    shuf.pos = -1;                                    /* a new queue: a new shuffle order from this track */
     fade_in = 1; pausing = 0;
     pthread_cond_broadcast(&wake); pthread_mutex_unlock(&mu);
 }
@@ -746,13 +880,31 @@ void eng_dsd_set(int pcm, int gain_db) {
 }
 
 void eng_gapless_set(int on) { pthread_mutex_lock(&mu); g_gapless = on != 0; pthread_mutex_unlock(&mu); }
-void eng_fade_set(int on) { pthread_mutex_lock(&mu); g_fade = on != 0; if (!on) pausing = 0; pthread_cond_broadcast(&wake); pthread_mutex_unlock(&mu); }
-void eng_dvol_set(int pct) { pthread_mutex_lock(&mu); g_dvol = pct; g_ver++; pthread_cond_broadcast(&wake); pthread_mutex_unlock(&mu); }
-void eng_peq_set(const peq_t *p) { pthread_mutex_lock(&mu); g_peq = *p; peq_ver++; pthread_cond_broadcast(&wake); pthread_mutex_unlock(&mu); }
+void eng_fade_set(int on) {
+    pthread_mutex_lock(&mu);
+    g_fade = on != 0;
+    if (!on) pausing = 0;
+    pthread_cond_broadcast(&wake);
+    pthread_mutex_unlock(&mu);
+}
+void eng_dvol_set(int pct) {
+    pthread_mutex_lock(&mu);
+    g_dvol = pct;
+    g_ver++;
+    pthread_cond_broadcast(&wake);
+    pthread_mutex_unlock(&mu);
+}
+void eng_peq_set(const peq_t *p) {
+    pthread_mutex_lock(&mu);
+    g_peq = *p;
+    peq_ver++;
+    pthread_cond_broadcast(&wake);
+    pthread_mutex_unlock(&mu);
+}
 
 void eng_next(void) {
     pthread_mutex_lock(&mu);
-    int nx = eng_pick(pmode, nlist, idx, 1, &seed);
+    int nx = eng_pick(pmode, nlist, idx, 1, &seed, &shuf);
     if (nx >= 0) { idx = nx; reload = 1; state = ENG_PLAY; fade_in = 1; pausing = 0; }
     pthread_cond_broadcast(&wake); pthread_mutex_unlock(&mu);
 }
@@ -760,7 +912,9 @@ void eng_next(void) {
 void eng_prev(void) {
     pthread_mutex_lock(&mu);
     if (st.rate && st.pos > 3 * (uint64_t)st.rate) seek_req = 0;        /* >3 s in: restart track */
-    else if (idx > 0) { idx--; reload = 1; state = ENG_PLAY; }
+    else if (pmode == ENG_SHUFFLE && shuf.n == nlist && shuf.pos > 0 && shuf.o[shuf.pos] == idx) {
+        idx = shuf.o[--shuf.pos]; reload = 1; state = ENG_PLAY;           /* stock: back through the play order */
+    } else if (pmode != ENG_SHUFFLE && idx > 0) { idx--; reload = 1; state = ENG_PLAY; }
     fade_in = 1; pausing = 0;
     pthread_cond_broadcast(&wake); pthread_mutex_unlock(&mu);
 }
@@ -799,13 +953,15 @@ int eng_decode_file(const char *in, const char *out) {
     static d2p_t cv;
     static int32_t pbuf[CHUNK * 4];
     if (pcm_dsd) d2p_setup(&cv, (int)d.dsd);
-    peq_t pq = {0};                              /* tests: RS2_PEQ="pre10;type,freq,gain10,q100;..." */
+    peq_t pq = {0};                              /* tests: RS2_PEQ="pre10;type,freq,gain10,q100[,on];..." (on: 1) */
     const char *pe = getenv("RS2_PEQ");
     if (pe) {
         pq.on = 1; pq.pre10 = atoi(pe);
         int k = 0;
-        for (const char *c = strchr(pe, ';'); c && k < PEQ_BANDS; c = strchr(c + 1, ';'), k++)
-            sscanf(c + 1, "%d,%d,%d,%d", &pq.type[k], &pq.freq[k], &pq.gain10[k], &pq.q100[k]);
+        for (const char *c = strchr(pe, ';'); c && k < PEQ_BANDS; c = strchr(c + 1, ';'), k++) {
+            pq.en[k] = 1;
+            sscanf(c + 1, "%d,%d,%d,%d,%d", &pq.type[k], &pq.freq[k], &pq.gain10[k], &pq.q100[k], &pq.en[k]);
+        }
     }
     static eq_t peq;
     peq_setup(&peq, &pq, pcm_dsd ? D2P_RATE : d.rate);
@@ -821,8 +977,8 @@ int eng_decode_file(const char *in, const char *out) {
     fclose(f);
     for (int k = 0; k < 4; k++) if (d.rg_has[k]) printf("rg%d %.4f\n", k, d.rg[k]);
     printf("%s rate %u ch %u bits %u dsd %u frames %llu len %llu title \"%s\" artist \"%s\" album \"%s\"\n", d.codec,
-           pcm_dsd ? D2P_RATE : d.rate, d.ch, d.bits, d.dsd, (unsigned long long)total, (unsigned long long)d.total, d.title, d.artist,
-           d.album);
+           pcm_dsd ? D2P_RATE : d.rate, d.ch, d.bits, d.dsd, (unsigned long long)total, (unsigned long long)d.total,
+           d.title, d.artist, d.album);
     dec_close(&d);
     return 0;
 }

@@ -23,6 +23,29 @@
 #define LV_TINY_TTF_FILE_SUPPORT 1
 #define LV_TINY_TTF_CACHE_GLYPH_CNT 512
 
+/* widgets rs2player never creates: off, so neither they nor the theme's styles for them are linked in (size; a
+   use of one fails the build). Kept: button, buttonmatrix (keyboard), canvas, dropdown, image, keyboard, label, list,
+   msgbox, roller, slider (bar), switch, textarea; layouts: flex only */
+#define LV_USE_ANIMIMG 0
+#define LV_USE_ARC 0
+#define LV_USE_CALENDAR 0
+#define LV_USE_CHART 0
+#define LV_USE_CHECKBOX 0
+#define LV_USE_IMAGEBUTTON 0
+#define LV_USE_LED 0
+#define LV_USE_LINE 1
+#define LV_USE_MENU 0
+#define LV_USE_SCALE 0
+#define LV_USE_SPAN 0
+#define LV_USE_SPINBOX 0
+#define LV_USE_SPINNER 0
+#define LV_USE_TABLE 0
+#define LV_USE_TABVIEW 0
+#define LV_USE_TILEVIEW 0
+#define LV_USE_WIN 0
+#define LV_USE_GRID 0
+#define LV_USE_OBSERVER 0
+
 #define LV_USE_THEME_DEFAULT 1
 #define LV_THEME_DEFAULT_DARK 1
 #define LV_BUILD_EXAMPLES 0
