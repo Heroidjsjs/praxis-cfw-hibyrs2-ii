@@ -1,6 +1,6 @@
-# RS2 II CFW
+# PRAXIS
 
-Custom firmware for the **HiBy RS2 II** digital audio player.
+Custom firmware (CFW) for the **HiBy RS2 II** digital audio player.
 
 It replaces HiBy's music player app with a new one, and keeps everything underneath as HiBy made it: the kernel, the
 drivers, the Darwin FPGA firmware and the volume knob. HiBy's own firmware stays on the player, so you can start it
@@ -27,9 +27,9 @@ languages.
 
 This project is not made by or affiliated with HiBy.
 
-## Stock vs CFW
+## Stock vs PRAXIS
 
-| | HiBy stock firmware | CFW |
+| | HiBy stock firmware | PRAXIS |
 |---|---|---|
 | Music player app | HiBy's | new (`rs2player`) |
 | Kernel, drivers, FPGA firmware | HiBy's | the same, untouched |
@@ -55,7 +55,7 @@ Every feature compared in detail: [docs/rs2ii-stock-vs-cfw.md](docs/rs2ii-stock-
 > puts stock back.
 
 You need:
-- **HiBy's firmware file** for the RS2 II, `rs2ii.upt`, downloaded from HiBy. The CFW is built from it: the release
+- **HiBy's firmware file** for the RS2 II, `rs2ii.upt`, downloaded from HiBy. PRAXIS is built from it: the release
   contains no HiBy files.
 - **A microSD card and a card reader.** On stock firmware the player doesn't show its card to a computer, so the file
   goes onto the card from the computer directly.
@@ -80,32 +80,32 @@ No adb, and no tapping ten times on the About page.
 4. Put the card in the player's **TF1** slot. Leave **TF2 empty**: with a card in TF2, HiBy's updater can hang.
 5. On the player: **Settings > System > Firmware update**.
 
-The player flashes the firmware and restarts into the CFW. The first start after a flash takes about 8 seconds
+The player flashes the firmware and restarts into PRAXIS. The first start after a flash takes about 8 seconds
 longer, while it checks that the flash went through.
 
-**Updating later** works the same way: put the new `rs2ii.upt` on the card in TF1, then in the CFW, **Settings >
+**Updating later** works the same way: put the new `rs2ii.upt` on the card in TF1, then in PRAXIS, **Settings >
 System > Device > Install CFW update from TF1**.
 
 ## If the player hangs, or you want stock back
 
 | Problem | What to do |
 |---|---|
-| The screen froze | Wait 20 seconds: the CFW notices and restarts the player by itself. |
+| The screen froze | Wait 20 seconds: PRAXIS notices and restarts the player by itself. |
 | It still doesn't respond | Hold the volume knob down for more than 10 seconds (hard reset). |
-| The CFW keeps failing to start | Hold **⏮** (previous track) while powering on. The player starts HiBy's stock firmware, once. |
-| You want stock for one start | In the CFW: **Settings > System > Device > Stock firmware**. The next start is the CFW again. |
-| The CFW's player app crashed | Nothing to do: the player restarts into HiBy's stock firmware, once. The start after that is the CFW again. |
+| PRAXIS keeps failing to start | Hold **⏮** (previous track) while powering on. The player starts HiBy's stock firmware, once. |
+| You want stock for one start | In PRAXIS: **Settings > System > Device > Stock firmware**. The next start is PRAXIS again. |
+| The PRAXIS player app crashed | Nothing to do: the player restarts into HiBy's stock firmware, once. The start after that is PRAXIS again. |
 | The power went off while flashing | Power on again: HiBy's updater starts over. |
-| You want to remove the CFW | Start stock (hold ⏮ while powering on), put HiBy's original `rs2ii.upt` on the card in TF1, then **Settings > System > Firmware update**. |
+| You want to remove PRAXIS | Start stock (hold ⏮ while powering on), put HiBy's original `rs2ii.upt` on the card in TF1, then **Settings > System > Firmware update**. |
 
 ## License
 
-The CFW's own code is licensed under the [GNU General Public License v3.0](LICENSE).
+PRAXIS's own code is licensed under the [GNU General Public License v3.0](LICENSE).
 
 It uses LVGL, FFmpeg, tinyalsa and other open-source parts under their own licences, listed in
 [NOTICE.md](NOTICE.md). FFmpeg is LGPL: if you share a built player or image, NOTICE.md says what you must include.
 
-HiBy's firmware belongs to HiBy and is not part of this project. The CFW is made from your own copy of it.
+HiBy's firmware belongs to HiBy and is not part of this project. PRAXIS is made from your own copy of it.
 
 ## For developers
 

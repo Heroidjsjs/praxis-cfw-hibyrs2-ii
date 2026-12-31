@@ -1,9 +1,9 @@
 #!/bin/sh
-# make-image.sh RS2II.UPT [OUTDIR] : the RS2 II CFW firmware, made from HiBy's own rs2ii.upt (as downloaded from HiBy).
-#   OUTDIR/rs2ii.upt    stock + the CFW: copy it to the root of TF1, then Settings > System > Firmware update
-#   OUTDIR/cfw/update/  the player alone, for a DAP already on the CFW: copy the cfw folder to TF1, then
-#                       Settings > System > CFW update
-# OUTDIR defaults to ./out. Nothing of HiBy's is in this kit: what the CFW needs from stock is read from your file.
+# make-image.sh RS2II.UPT [OUTDIR] : PRAXIS, the RS2 II custom firmware, made from HiBy's own rs2ii.upt (as downloaded from HiBy).
+#   OUTDIR/rs2ii.upt    stock + PRAXIS: copy it to the root of TF1, then Settings > System > Firmware update
+#   OUTDIR/cfw/update/  the player alone, for a DAP already on PRAXIS: copy the cfw folder to TF1, then
+#                       Settings > System > Device > Install CFW update from TF1
+# OUTDIR defaults to ./out. Nothing of HiBy's is in this kit: what PRAXIS needs from stock is read from your file.
 # Runs as root on Linux with python3 (PIL, numpy), squashfs-tools, xorriso, genisoimage; anywhere else in Docker.
 set -e                                  # also when run as "sh make-image.sh"
 [ $# -ge 1 ] || { sed -n '2,7p' "$0"; exit 64; }
@@ -38,4 +38,4 @@ mkdir -p "$OUT/cfw/update"
 cp "$K/bin/rs2player-mipsel" "$OUT/cfw/update/rs2player"
 cp "$W/lang.tsv" "$OUT/cfw/update/lang.tsv"
 (cd "$OUT/cfw/update" && md5sum rs2player | cut -d' ' -f1 > rs2player.md5)
-echo "done: $OUT/rs2ii.upt and $OUT/cfw/update/ (CFW $(cat "$K/VERSION"))"
+echo "done: $OUT/rs2ii.upt and $OUT/cfw/update/ (PRAXIS $(cat "$K/VERSION"))"

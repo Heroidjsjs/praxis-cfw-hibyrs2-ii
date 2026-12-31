@@ -1,5 +1,5 @@
 #!/bin/sh
-# to-card.sh CARD [IMAGE] : put the CFW image on the microSD card for the DAP's TF1 slot. Use a card reader; CARD is
+# to-card.sh CARD [IMAGE] : put the PRAXIS image on the microSD card for the DAP's TF1 slot. Use a card reader; CARD is
 #   where the card is mounted (Mac: /Volumes/<name>). IMAGE defaults to out/rs2ii.upt (make-image.sh's).
 #   Copies the image to CARD/rs2ii.upt, reads it back from the card to check it, and ejects the card.
 #   Then: card into TF1 (TF2 empty), DAP on, Settings > System > Firmware update. No adb, no About-page taps.
