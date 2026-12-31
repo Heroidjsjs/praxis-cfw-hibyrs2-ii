@@ -3,6 +3,9 @@
 This kit makes PRAXIS, custom firmware for the HiBy RS2 II, from HiBy's own firmware file. It contains no HiBy files: the
 parts of stock that PRAXIS uses (kernel, system, translations) are read from the copy you download.
 
+You don't need this kit to install PRAXIS: each release also has the ready image, `rs2ii.upt`. The kit is for
+making that image yourself, from HiBy's file.
+
 ## What you need
 - HiBy's `rs2ii.upt` for the RS2 II, downloaded from HiBy.
 - On a Mac or Windows: Docker (Docker Desktop, or OrbStack on a Mac). On Linux: Docker, or run as root with

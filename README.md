@@ -54,29 +54,16 @@ Every feature compared in detail: [docs/rs2ii-stock-vs-cfw.md](docs/rs2ii-stock-
 > **At your own risk.** Flashing firmware can go wrong. Keep HiBy's original firmware file: flashing it the same way
 > puts stock back.
 
-You need:
-- **HiBy's firmware file** for the RS2 II, `rs2ii.upt`, downloaded from HiBy. PRAXIS is built from it: the release
-  contains no HiBy files.
-- **A microSD card and a card reader.** On stock firmware the player doesn't show its card to a computer, so the file
-  goes onto the card from the computer directly.
-- **A computer with [Docker](https://www.docker.com/)** (Docker Desktop, or OrbStack on a Mac). On Linux you can
-  build without Docker; see the kit's [README](release/README.md). The scripts are for macOS and Linux; on
-  Windows, use WSL (not tested).
+You need a microSD card and a card reader. On stock firmware the player doesn't show its card to a computer, so the
+file goes onto the card from the computer directly. No adb, and no tapping ten times on the About page.
 
-No adb, and no tapping ten times on the About page.
-
-1. Download `rs2ii-cfw-kit-<version>.tar.gz` from [Releases](../../releases) and unpack it.
-2. Make the firmware from HiBy's file:
+1. Download `rs2ii.upt` and `SHA256SUMS` from the [latest release](../../releases/latest).
+2. Check the download. The two values must match:
    ```sh
-   ./make-image.sh ~/Downloads/rs2ii.upt
+   shasum -a 256 rs2ii.upt        # Mac; Linux: sha256sum rs2ii.upt; Windows: certutil -hashfile rs2ii.upt SHA256
+   cat SHA256SUMS
    ```
-   The first run takes a few minutes. The result is `out/rs2ii.upt`.
-3. Put the card in the card reader, then copy the firmware to it:
-   ```sh
-   ./to-card.sh /Volumes/CARDNAME
-   ```
-   On a Mac the card is at `/Volumes/<its name>`. The script copies the file, checks the copy, and ejects the card.
-   (You can also copy `out/rs2ii.upt` to the root of the card yourself.)
+3. Copy `rs2ii.upt` to the top of the card (not into a folder). If the card already has an `rs2ii.upt`, replace it.
 4. Put the card in the player's **TF1** slot. Leave **TF2 empty**: with a card in TF2, HiBy's updater can hang.
 5. On the player: **Settings > System > Firmware update**.
 
@@ -85,6 +72,11 @@ longer, while it checks that the flash went through.
 
 **Updating later** works the same way: put the new `rs2ii.upt` on the card in TF1, then in PRAXIS, **Settings >
 System > Device > Install CFW update from TF1**.
+
+PRAXIS is built on HiBy's firmware 1.2. Installing it on a player that runs HiBy's 1.3 hasn't been tried yet.
+
+**Building the image yourself** from HiBy's own firmware file: the release also has a kit,
+`rs2ii-cfw-kit-<version>.tar.gz`; its [README](release/README.md) says how.
 
 ## If the player hangs, or you want stock back
 
@@ -105,7 +97,9 @@ PRAXIS's own code is licensed under the [GNU General Public License v3.0](LICENS
 It uses LVGL, FFmpeg, tinyalsa and other open-source parts under their own licences, listed in
 [NOTICE.md](NOTICE.md). FFmpeg is LGPL: if you share a built player or image, NOTICE.md says what you must include.
 
-HiBy's firmware belongs to HiBy and is not part of this project. PRAXIS is made from your own copy of it.
+The firmware image in each release also contains HiBy's kernel and system, taken unchanged from HiBy's firmware.
+Those parts belong to HiBy and are not covered by this project's licence. This repository itself contains no HiBy
+files.
 
 ## For developers
 

@@ -2,6 +2,21 @@
 
 Building the CFW from source, the tests, and how the repository is laid out. For installing it, see the [README](../README.md).
 
+## Making a release
+
+Each release on GitHub has three files: the ready image, its checksum, and the kit (no HiBy files) for people who
+make the image themselves.
+
+```sh
+./dev.sh ./build.sh stock/rs2ii.upt stock/rs2ii-1.3.upt    # out/upt/rs2ii.upt
+./dev.sh ./test.sh                                         # every suite green first
+./dev.sh sh tools/mkkit.sh                                 # out/kit/rs2ii-cfw-kit-<id>.tar.gz
+K=$(ls -t out/kit/rs2ii-cfw-kit-*.tar.gz | head -1)              # the kit just made (older ones stay in out/kit)
+rm -rf out/release && mkdir out/release && cp out/upt/rs2ii.upt "$K" out/release/
+(cd out/release && shasum -a 256 * > SHA256SUMS)
+gh release create vX.Y.Z out/release/* --title "PRAXIS X.Y.Z" --notes "..."
+```
+
 ## Make the firmware from a release
 
 Each release has a kit, `rs2ii-cfw-kit-<id>.tar.gz`, with no HiBy files in it: unpack it and run

@@ -25,4 +25,6 @@ version you built, with any binary you distribute.
 ## HiBy
 
 The stock firmware (kernel, rootfs, HiBy's player, its fonts and resources, the FPGA firmware) is HiBy's and is not
-part of this repository; the build reads it from the user's own copy.
+part of this repository; the build reads it from a copy of HiBy's own firmware file. The ready image in each release
+(`rs2ii.upt`) contains HiBy's kernel and system unchanged, with PRAXIS added; those parts remain HiBy's and are not
+under this project's licence. The release kit contains no HiBy files.
