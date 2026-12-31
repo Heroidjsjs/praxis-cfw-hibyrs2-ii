@@ -90,6 +90,39 @@ PRAXIS is built on HiBy's firmware 1.2. Installing it on a player that runs HiBy
 | The power went off while flashing | Power on again: HiBy's updater starts over. |
 | You want to remove PRAXIS | Start stock (hold ⏮ while powering on), put HiBy's original `rs2ii.upt` on the card in TF1, then **Settings > System > Firmware update**. |
 
+## FAQ
+
+**Does it work with two microSD cards?**
+Yes. Both slots, TF1 and TF2, are read, and the library covers both cards. You can swap cards while the player is on.
+Cards can be exFAT or FAT32; NTFS cards are read-only. Only while flashing should TF2 be empty.
+
+**Which audio formats does it play?**
+FLAC, WAV, AIFF, APE, ALAC, WavPack, MP3, AAC, Ogg, Opus, WMA, DSD (DSF, DFF, SACD ISO) and CUE sheets. Like stock,
+it doesn't play DST-compressed DSD.
+
+**Will installing erase my music?**
+No. Flashing writes only the player's system; the cards are not touched, and PRAXIS never formats a card.
+
+**Can I go back to HiBy's firmware?**
+Yes, for one start or for good: see [If the player hangs, or you want stock back](#if-the-player-hangs-or-you-want-stock-back).
+
+**Does it have Wi-Fi, Bluetooth or streaming?**
+No. The RS2 II has no Wi-Fi or Bluetooth hardware, with stock firmware or with PRAXIS.
+
+**Can I use the player as a USB DAC, or as a USB drive for my computer?**
+Both, in **Settings > System > Hardware**: the **USB DAC** switch, and **Use as USB drive**. When you plug in a
+computer, PRAXIS also asks whether to share the cards as a USB drive.
+
+**Does it read playlist files (.m3u)?**
+Not yet. There are Favourites and Most played, and you can play any folder or album.
+
+**How long does the battery last?**
+In one test, playing with the screen off, it used about 9 % an hour: roughly 11 hours from full. HiBy gives
+more than 9 hours for stock.
+
+**Does it work on other HiBy players?**
+No, only on the RS2 II. Don't flash it on any other player.
+
 ## License
 
 PRAXIS's own code is licensed under the [GNU General Public License v3.0](LICENSE).
