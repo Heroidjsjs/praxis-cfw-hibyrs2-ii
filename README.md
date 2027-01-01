@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/screenshots/logo.png" width="200" alt="PRAXIS logo, as shown when the player starts">
+  <img src="docs/screenshots/logo.png" width="160" alt="PRAXIS logo">
 </p>
 
 # PRAXIS
