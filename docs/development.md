@@ -95,4 +95,4 @@ Over adb instead: `tools/install-player.sh` (the CFW starts adb itself).
 ## README screenshots
 
 `docs/screenshots/*.png` come from the headless player with a made-up library (tones, drawn covers):
-`./dev.sh python3 tools/readme-shots.py`. `logo.png` is the owner's logo (corners rounded), not made by the script.
+`./dev.sh python3 tools/readme-shots.py`. `praxis-logo.png` is the owner's logo (corners rounded), not made by the script.

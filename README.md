@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/screenshots/logo.png" width="160" alt="PRAXIS logo">
+  <img src="docs/screenshots/praxis-logo.png" width="160" alt="PRAXIS logo">
 </p>
 
 # PRAXIS

@@ -1,5 +1,5 @@
 """readme-shots.py : the README's screenshots (docs/screenshots/*.png) from the headless player, with a made-up
-library (sine tones, drawn covers): no one's real music or cover art. (logo.png is the owner's, not made here.)
+library (sine tones, drawn covers): no one's real music or cover art. (praxis-logo.png is the owner's, not made here.)
 Run in the container after a build:
     ./dev.sh python3 tools/readme-shots.py"""
 import os, shutil, sys, unittest
