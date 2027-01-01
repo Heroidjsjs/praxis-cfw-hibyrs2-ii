@@ -1,10 +1,17 @@
+<p align="center">
+  <img src="docs/screenshots/logo.png" width="200" alt="PRAXIS logo, as shown when the player starts">
+</p>
+
 # PRAXIS
 
 Custom firmware (CFW) for the **HiBy RS2 II** digital audio player.
 
-It replaces HiBy's music player app with a new one, and keeps everything underneath as HiBy made it: the kernel, the
-drivers, the Darwin FPGA firmware and the volume knob. HiBy's own firmware stays on the player, so you can start it
-whenever you want.
+PRAXIS replaces HiBy's music player app with a new one and keeps everything underneath as HiBy made it: the kernel,
+the drivers, the Darwin FPGA firmware and the volume knob. HiBy's own firmware stays on the player, so you can start
+it whenever you want.
+
+[Install](#how-to-install) · [Update](#update-praxis) · [Troubleshooting](#if-the-player-hangs-or-you-want-stock-back)
+· [FAQ](#faq) · [Latest release](../../releases/latest)
 
 <p align="center">
   <img src="docs/screenshots/playing.png" width="250" alt="Now playing">
@@ -21,9 +28,7 @@ whenever you want.
   every scan.
 - **Safe to try.** HiBy's firmware stays on the player. Hold ⏮ while powering on and the player starts it
   instead.
-
-It plays FLAC, WAV, AIFF, APE, ALAC, WavPack, MP3, AAC, Ogg, Opus, WMA, DSF / DFF / SACD ISO and CUE sheets, in 12
-languages.
+- **Every format stock plays**, including DSD and CUE sheets ([list](#faq)), in 12 languages.
 
 This project is not made by or affiliated with HiBy.
 
@@ -70,13 +75,17 @@ file goes onto the card from the computer directly. No adb, and no tapping ten t
 The player flashes the firmware and restarts into PRAXIS. The first start after a flash takes about 8 seconds
 longer, while it checks that the flash went through.
 
-**Updating later** works the same way: put the new `rs2ii.upt` on the card in TF1, then in PRAXIS, **Settings >
-System > Device > Install CFW update from TF1**.
-
 PRAXIS is built on HiBy's firmware 1.2. Installing it on a player that runs HiBy's 1.3 hasn't been tried yet.
 
 **Building the image yourself** from HiBy's own firmware file: the release also has a kit,
 `rs2ii-cfw-kit-<version>.tar.gz`; its [README](release/README.md) says how.
+
+### Update PRAXIS
+
+1. Download and check the new `rs2ii.upt`, as in steps 1 and 2 above.
+2. Copy it to the top of the card in TF1, replacing the old one. Leave TF2 empty, as for the first install.
+3. In PRAXIS: **Settings > System > Device > Install CFW update from TF1**, then **Flash**. HiBy's updater writes
+   the image, and the player restarts into the new PRAXIS.
 
 ## If the player hangs, or you want stock back
 
@@ -92,36 +101,37 @@ PRAXIS is built on HiBy's firmware 1.2. Installing it on a player that runs HiBy
 
 ## FAQ
 
-**Does it work with two microSD cards?**
-Yes. Both slots, TF1 and TF2, are read, and the library covers both cards. You can swap cards while the player is on.
-Cards can be exFAT or FAT32; NTFS cards are read-only. Only while flashing should TF2 be empty.
+**Q: Does it work with two microSD cards?**\
+A: Yes. PRAXIS reads both slots, TF1 and TF2, and the library covers both cards. You can swap cards while the player
+is on. Cards can be exFAT or FAT32; NTFS cards are read-only. Only while installing or updating PRAXIS must TF2 be
+empty.
 
-**Which audio formats does it play?**
-FLAC, WAV, AIFF, APE, ALAC, WavPack, MP3, AAC, Ogg, Opus, WMA, DSD (DSF, DFF, SACD ISO) and CUE sheets. Like stock,
-it doesn't play DST-compressed DSD.
+**Q: Which audio formats does it play?**\
+A: FLAC, WAV, AIFF, APE, ALAC, WavPack, MP3, AAC, Ogg, Opus, WMA, DSD (DSF, DFF, SACD ISO) and CUE sheets. Like
+stock, it doesn't play DST-compressed DSD.
 
-**Will installing erase my music?**
-No. Flashing writes only the player's system; the cards are not touched, and PRAXIS never formats a card.
+**Q: Will installing erase my music?**\
+A: No. Flashing writes only the player's system, not the cards, and PRAXIS never formats a card.
 
-**Can I go back to HiBy's firmware?**
-Yes, for one start or for good: see [If the player hangs, or you want stock back](#if-the-player-hangs-or-you-want-stock-back).
+**Q: Can I go back to HiBy's firmware?**\
+A: Yes, for one start or for good: see [If the player hangs, or you want stock back](#if-the-player-hangs-or-you-want-stock-back).
 
-**Does it have Wi-Fi, Bluetooth or streaming?**
-No. The RS2 II has no Wi-Fi or Bluetooth hardware, with stock firmware or with PRAXIS.
+**Q: Does it have Wi-Fi, Bluetooth or streaming?**\
+A: No. The RS2 II has no Wi-Fi or Bluetooth hardware, with stock firmware or with PRAXIS.
 
-**Can I use the player as a USB DAC, or as a USB drive for my computer?**
-Both, in **Settings > System > Hardware**: the **USB DAC** switch, and **Use as USB drive**. When you plug in a
+**Q: Can I use the player as a USB DAC, or as a USB drive for my computer?**\
+A: Both, in **Settings > System > Hardware**: the **USB DAC** switch, and **Use as USB drive**. When you plug in a
 computer, PRAXIS also asks whether to share the cards as a USB drive.
 
-**Does it read playlist files (.m3u)?**
-Not yet. There are Favourites and Most played, and you can play any folder or album.
+**Q: Does it read playlist files (.m3u)?**\
+A: Not yet. You can use Favourites and Most played, and play any folder or album.
 
-**How long does the battery last?**
-In our tests, with the screen off: about 9 % an hour while playing (roughly 11 hours from full; HiBy gives more
+**Q: How long does the battery last?**\
+A: In our tests, with the screen off: about 9 % an hour while playing (roughly 11 hours from full; HiBy gives more
 than 9 hours for stock), and about 1 % an hour while not playing (left on overnight, it went from 100 % to 86 %).
 
-**Does it work on other HiBy players?**
-No, only on the RS2 II. Don't flash it on any other player.
+**Q: Does it work on other HiBy players?**\
+A: No, only on the RS2 II. Don't flash it on any other player.
 
 ## License
 

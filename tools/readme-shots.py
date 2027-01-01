@@ -1,5 +1,6 @@
 """readme-shots.py : the README's screenshots (docs/screenshots/*.png) from the headless player, with a made-up
-library (sine tones, drawn covers): no one's real music or cover art. Run in the container after a build:
+library (sine tones, drawn covers): no one's real music or cover art; and its logo, cut from the boot logo
+(upt/bootlogo.py). Run in the container after a build:
     ./dev.sh python3 tools/readme-shots.py"""
 import os, shutil, sys, unittest
 
@@ -48,6 +49,13 @@ class Shots(tp.T):
         os.makedirs(OUT, exist_ok=True)
         for n in ('albums', 'playing', 'eq'):
             shutil.copy(f'{r}/shots/{n}.png', f'{OUT}/{n}.png')
+        logo()
+
+
+def logo():                                            # the boot logo's mark and name, as the README's header
+    sys.path.insert(0, os.path.join(ROOT, 'upt'))
+    import bootlogo
+    bootlogo.render().crop((110, 240, 370, 520)).save(f'{OUT}/logo.png', optimize=True)
 
 
 if __name__ == '__main__':
