@@ -672,6 +672,20 @@ did not pause: the whole run is playback (player log), so paused drain is **not 
   to the scheduler's exact run time, `/proc/stat` is sampled at the tick, and short wake-ups between ticks go unseen
   (inferred; NO_HZ is on, `nohz_mode` 2). Use the per-process figure.
 
+## Battery use while idle (2026-12-31 19:08 → 2027-01-01 13:28, image 9397f471, player 1a5ae4ec)
+Source: the player's own battery log (`battery_log.txt` on TF1, a line per % change; copy in
+`out/probe/battery_log-2027-01-01.txt`). The DAP started at 19:08 (sdboot log) on battery (no "charging" on the
+line) and stayed on overnight, screen off. Not playing, inferred: the drain is a tenth of playback's.
+
+| | gauge | voltage |
+|---|---|---|
+| 19:08–00:37 | held 100 % (5.5 h) | 4394 → 4324 mV |
+| 00:37–13:28 | 99 → 86 %: 1.0 % per hour, steady | 10.4 mV/h (playback: ~103 mV/h) |
+
+- Whole run: 14 % in 18.3 h. Linear extrapolation: ~4–5 days from full to empty while idle (inferred; the gauge's
+  low end is not linear).
+- Idle is ~1/9 of playback's drain (9 %/h, above). What draws the 1 %/h was not measured.
+
 ## Start-up time (2026-12-31, player 1a5ae4ec, image 9397f471)
 
 Measured on the DAP: process start times from `/proc/<pid>/stat`, the screen from `md5sum /dev/fb0` polled with the

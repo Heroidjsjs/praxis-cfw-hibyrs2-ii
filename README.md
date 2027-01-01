@@ -117,8 +117,8 @@ computer, PRAXIS also asks whether to share the cards as a USB drive.
 Not yet. There are Favourites and Most played, and you can play any folder or album.
 
 **How long does the battery last?**
-In one test, playing with the screen off, it used about 9 % an hour: roughly 11 hours from full. HiBy gives
-more than 9 hours for stock.
+In our tests, with the screen off: about 9 % an hour while playing (roughly 11 hours from full; HiBy gives more
+than 9 hours for stock), and about 1 % an hour while not playing (left on overnight, it went from 100 % to 86 %).
 
 **Does it work on other HiBy players?**
 No, only on the RS2 II. Don't flash it on any other player.
