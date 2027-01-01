@@ -53,6 +53,16 @@ class T(unittest.TestCase):
         self.assertEqual((rc, calls), (0, ['start ']))
         self.assertIn('CFW starting', log)
 
+    def test_boot_times_handed_to_start(self):
+        """boot.sh stamps its start and the key check (seconds since the kernel started, /proc/uptime's first
+        field); start gets them in BOOT_T and writes the line"""
+        up = self.t + '/uptime'; open(up, 'w').write('2.54 2.40\n')
+        self.script('held', f'echo "3.01 2.80" > {up}; exit 1')               # the check took a while
+        self.script('start', 'echo "start $BOOT_T|$SDBOOT_UPTIME" >> "$STUB_LOG"')
+        self.assertEqual(self.boot(SDBOOT_UPTIME=up)[:2], (0, [f'start boot.sh 2.54 held 3.01|{up}']))
+        self.script('start', 'echo "start $BOOT_T" >> "$STUB_LOG"')
+        self.assertEqual(self.boot(SDBOOT_UPTIME=self.t + '/none')[1], ['start boot.sh ? held ?'])   # unreadable
+
     def test_stock_once_when_asked(self):
         os.makedirs(self.state); open(self.state + '/next', 'w').write('stock\n')
         rc, calls, log = self.boot()
@@ -235,6 +245,38 @@ class Held(unittest.TestCase):
     def test_usage(self):
         self.assertEqual(self.held(), 64)
         self.assertEqual(self.held('--input', self.t), 64)
+        self.assertEqual(self.held('--input', self.t, '--sys', self.t, '-v'), 64)
+
+    def test_opens_only_devices_that_have_the_key(self):
+        """each open + close of an input device costs ~26 ms at boot: sysfs first (name, key map in words of the
+        kernel's long, most significant first); no sysfs entry or an unreadable map: opened, as before"""
+        import struct
+        bits = struct.calcsize('l') * 8
+        def caps(*keys):                                                     # as /sys/.../capabilities/key prints
+            w = [0] * (max(keys) // bits + 1)
+            for k in keys: w[k // bits] |= 1 << (k % bits)
+            return ' '.join(f'{x:x}' for x in reversed(w)) + '\n'
+        inp, sys_ = self.t + '/k_in', self.t + '/k_sys'
+        devs = {'event0': ('md-gpio-keys', caps(116, 165, 272)),           # the DAP's buttons: has previous-track
+                'event1': ('jz adc keyboard', caps(163, 164)),               # next, play: not opened
+                'event2': ('earpods_adc', caps(163, 164, 165)),              # the headphone remote: never
+                'event3': None,                                              # no sysfs entry: opened
+                'event4': ('sitronix_ts_i2c', ''),                           # empty map: opened
+                'event5': ('blank', ' \n')}                                  # a map with no words: opened
+        for n, v in devs.items():
+            os.makedirs(inp, exist_ok=True); open(f'{inp}/{n}', 'wb').write(b'\0')
+            if v:
+                os.makedirs(f'{sys_}/{n}/device/capabilities', exist_ok=True)
+                open(f'{sys_}/{n}/device/name', 'w').write(v[0] + '\n')
+                open(f'{sys_}/{n}/device/capabilities/key', 'w').write(v[1])
+        p = subprocess.run([self.bin, '--input', inp, '--sys', sys_, '-v', '165'], capture_output=True, text=True)
+        self.assertEqual(p.returncode, 1)                                    # no real evdev: not held
+        self.assertEqual(sorted(p.stderr.split('\n')[:-1]),
+                         ['open event0', 'open event3', 'open event4', 'open event5', 'skip event1', 'skip event2'])
+        p = subprocess.run([self.bin, '--input', inp, '--sys', sys_, '-v', '164', '165'], capture_output=True, text=True)
+        self.assertIn('open event1', p.stderr)                               # any of the keys will do
+        p = subprocess.run([self.bin, '--input', inp, '--sys', sys_, '-v', '999'], capture_output=True, text=True)
+        self.assertIn('skip event0', p.stderr)                               # past the map's end: not there
 
 
 if __name__ == '__main__':

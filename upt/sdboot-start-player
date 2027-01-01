@@ -7,6 +7,8 @@ INITD=${SDBOOT_INITD:-/etc/init.d}
 ADBON=${SDBOOT_ADBON:-/usr/bin/adbon}
 STATE=${SDBOOT_STATE:-/usr/data/sdboot}
 FLAG=${CFW_FLAG:-/tmp/rs2cfw}
+UPTIME=${SDBOOT_UPTIME:-/proc/uptime}
+stamp() { read -r up _ < "$UPTIME" 2>/dev/null || up=?; BOOT_T="${BOOT_T:+$BOOT_T }$1 $up"; }   # as boot.sh
 : > "$FLAG"                                                # the CFW runs (usb_dev_mass_storage.sh guard)
 for i in "$INITD"/S??*; do
     [ -f "$i" ] || continue
@@ -16,13 +18,17 @@ for i in "$INITD"/S??*; do
         *.sh) ( trap - INT QUIT TSTP; set start; . "$i" ) ;;
         *) "$i" start ;;
     esac
+    stamp "${i##*/}"
 done
 # Stock's About-page taps (test mode) create / remove /usr/data/disableadb, and the adb script it shares with the
 # CFW refuses to start while it exists: one tap in stock and the CFW comes up without adb (seen on the device). adb is
 # the CFW's bring-up link (and comes back after the USB DAC / drive modes), so the CFW drops the flag.
 rm -f "${SDBOOT_DISABLEADB:-/usr/data/disableadb}"
 [ -x "$ADBON" ] && "$ADBON" >/dev/null 2>&1               # adb on
+stamp adb
 cards=$("$D/cards" 2>&1)
-echo "$cards" | sed "s/^/$(date '+%Y-%m-%d %H:%M:%S') /" >> "$STATE/log"
+stamp cards
+now=$(date '+%Y-%m-%d %H:%M:%S')
+{ echo "$cards" | sed "s/^/$now /"; echo "$now boot times (s since the kernel started): $BOOT_T"; } >> "$STATE/log"
 "$D/run-player" </dev/null >/dev/null 2>&1 &
 exit 0

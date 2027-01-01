@@ -627,12 +627,16 @@ esac
         os.makedirs(d); os.makedirs(initd)
         shutil.copy(CARDS, d + '/cards'); os.chmod(d + '/cards', 0o755)
         open(f'{d}/run-player', 'w').write('#!/bin/sh\necho run-player >> "$STUB_LOG"\n'); os.chmod(f'{d}/run-player', 0o755)
+        up = self.t + '/uptime'; open(up, 'w').write('2.60 2.50\n')
+        ends = {'S30dbus': '2.99', 'S50sys_server': '3.05'}                  # each script moves the clock on
         for n in ('S10mdev', 'S21mount_ubifs', 'S30dbus', 'S43wifi_bcm_init_config', 'S50sys_server', 'S92_03_start_music_player'):
-            open(f'{initd}/{n}', 'w').write(f'#!/bin/sh\necho "{n} $1" >> "$STUB_LOG"\n'); os.chmod(f'{initd}/{n}', 0o755)
+            tick = f'echo "{ends[n]} 1" > {up}\n' if n in ends else ''
+            open(f'{initd}/{n}', 'w').write(f'#!/bin/sh\necho "{n} $1" >> "$STUB_LOG"\n{tick}'); os.chmod(f'{initd}/{n}', 0o755)
         os.makedirs(self.state)
         flag = self.t + '/disableadb'; open(flag, 'w').close()                # stock's test-mode toggle left it
         subprocess.run([BB, 'sh', START], env=dict(self.env, SDBOOT_DIR=d, SDBOOT_INITD=initd, SDBOOT_ADBON=self.t + '/none',
-                                                   SDBOOT_DISABLEADB=flag), timeout=60, check=True)
+                                                   SDBOOT_DISABLEADB=flag, SDBOOT_UPTIME=up, BOOT_T='boot.sh 2.54 held 2.58'),
+                       timeout=60, check=True)
         for _ in range(50):                                                    # run-player goes to the background
             if 'run-player' in self.calls(): break
             time.sleep(0.1)
@@ -643,6 +647,8 @@ esac
         self.assertTrue(os.path.exists(self.t + '/rs2cfw'))                    # the USB guard is armed
         self.assertIn(f'TF1 {tf1} at {self.tf1}', open(self.state + '/log').read())   # logged on internal storage
         self.assertFalse(os.path.exists(flag))                                # adb starts whatever stock set
+        self.assertIn('boot times (s since the kernel started): boot.sh 2.54 held 2.58 S30dbus 2.99 S50sys_server 3.05 '
+                      'adb 3.05 cards 3.05\n', open(self.state + '/log').read())   # one line: each step's end
 
     # --- USB storage with both cards
     def guard(self, *a):

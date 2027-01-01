@@ -17,6 +17,10 @@ MTD2=${SDBOOT_MTD2:-/dev/mtdblock2}
 BOOTMODE=${SDBOOT_BOOTMODE:-/usr/bin/bootmode.sh}
 OVERRIDE=${RS2PLAYER_OVERRIDE:-/usr/data/rs2player.override}   # a player update without a flash (run-player)
 
+UPTIME=${SDBOOT_UPTIME:-/proc/uptime}
+# boot times, seconds since the kernel started, one line in the log per CFW start (start writes it): "step time ..."
+stamp() { read -r up _ < "$UPTIME" 2>/dev/null || up=?; BOOT_T="${BOOT_T:+$BOOT_T }$1 $up"; }
+stamp boot.sh
 mkdir -p "$STATE"
 log() {
     echo "boot: $*"
@@ -65,7 +69,9 @@ stock() {
 next=$(cat "$STATE/next" 2>/dev/null); rm -f "$STATE/next"
 [ "$next" = stock ] && stock "chosen in the CFW"
 if [ -x "$HELD" ] && "$HELD" 165; then stock "previous-track button held at power-on"; fi   # KEY_PREVIOUSSONG
+stamp held
 [ -x "$START" ] || stock "no $START"
 log "CFW starting"
+export BOOT_T SDBOOT_UPTIME="$UPTIME"
 "$START" </dev/null
 exit 0

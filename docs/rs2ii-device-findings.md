@@ -731,6 +731,58 @@ uptime, and the player's own start trace (below). One TF1 card, 1 TB exFAT, 10 0
   Mutants 2 + 8 + 6, all caught. A crashed player hangs its UI test until the runner's time limit instead of
   failing at once (seen with one mutant).
 
+## Boot timeline (2027-01-01, image 9397f471, player a313163f; one boot)
+Times since the kernel started: the kernel log (`dmesg`) and each process's start time (`/proc/<pid>/stat` field 22,
+HZ 100). The bootloader's part (power-on to the kernel) leaves no timestamp and is not measured.
+
+| from → to | what | time |
+|---|---|---|
+| 0 → 0.67 s | kernel: drivers built in, squashfs root mounted, `Freeing unused kernel memory` | 0.67 s |
+| 0.67 → ~2.4 s | rcS: S10mdev (mdev at 0.89 s), S11 boot logo, S11 HiBy's 31 module scripts (driver probes 1.0–2.3 s: I2C, keys, PWM, LCD, card, touch) | ~1.7 s |
+| ~2.4 → 2.5 s | S21mount_ubifs (ubi1 attached 2.47 s) | 0.1 s |
+| 2.5 → 3.92 s | the CFW's `boot.sh`: dbus 2.99, sys_server 3.05, adbd 3.38, cards mounted 3.67–3.87, run-player 3.90 | 1.4 s |
+| 3.92 → ~5.8 s | the player to its first frame (its own trace: 1.92 s) | 1.9 s |
+
+- The kernel is 0.67 s of ~5.8 s: a rebuilt kernel could not save much here. The module scripts (~1.7 s, inferred from
+  the probe messages) are HiBy's drivers for the FPGA, volume chip and the rest: left as stock has them.
+- What the CFW owns is `boot.sh` (1.4 s) and the player (1.9 s); the player was cut from 2.64 s (see Start-up time).
+
+**`boot.sh` to the player, 2.53 → 3.90 s** (same boot; UBIFS mounted at 2.53 s; steps timed live afterwards with
+`/proc/uptime`, 10 ms resolution):
+
+| from → to | what | time |
+|---|---|---|
+| 2.53 → 2.99 | boot.sh: flash note, `next`, **`held 165` 0.15 s** (measured, 3 runs), the log; S30dbus: `dbus-uuidgen` 0.03 s, then dbus-daemon until it forks (not split) | 0.46 s |
+| 2.99 → 3.05 | S30 done, S39 recovery, S40 network | 0.06 s |
+| 3.05 → 3.34 | S50 sys_server (background), S80 (no `bt_init` on the RS2 II: an echo), `adbon`: USB storage guard + adb gadget set-up (no waits in the scripts) | 0.29 s |
+| 3.34 → 3.67 | `cards`: `cardctl slot` 0.02 s, the boot-sector reads (6 x `dd \| od`: 0.08 s), shells; up to the mount call | 0.33 s |
+| 3.67 → 3.87 | the exFAT mount itself (kernel, 1 TB card) | 0.20 s |
+| 3.87 → 3.90 | run-player, the player | 0.03 s |
+
+- `held` opens every input device, and each open + close costs ~26 ms (10 runs a device: 0.29 s; with no device
+  0.03 s), the same on all five (inferred: evdev's release waits for an RCU grace period, HZ 100). Only
+  `md-gpio-keys` (event0) has KEY_PREVIOUSSONG in its key map (`capabilities/key`: word 5 = 0x20); the headphone
+  remote (event3) has it too but is skipped by name. Opening only the devices whose map has the key: ~0.1 s less.
+- Not split yet: dbus-daemon's own start, `adbon`, the shell work in `cards`. boot.sh's log has whole seconds only.
+
+**After the change (image d4d518ae, held 53c91bcc: sysfs first; the boot log's new "boot times" line).** The first
+boot after the flash is no measure (the rootfs check: `boot.sh 3.26 held 10.23`). The next, ordinary boot:
+
+| step | ends at | takes |
+|---|---|---|
+| boot.sh start (UBIFS mounted 2.60) | 2.60 | |
+| flash note, `next`, log, `held 165` | 2.71 | 0.11 s (held alone was 0.15 s before) |
+| S30dbus | 2.82 | 0.11 s |
+| S39 recovery, S40 network, S50 sys_server, S80 bt | 2.90 | 0.08 s |
+| `adbon` (USB storage guard, adb gadget) | 3.16 | 0.26 s |
+| `cards`: checks 3.16 → 3.50, the exFAT mount 3.50 → 3.70 | 3.72 | 0.56 s |
+| run-player | 3.73 | |
+
+boot.sh to the player: 1.13 s (1.37 s the boot before the change; one boot each, so part of the 0.24 s may be
+variation: the ~0.1 s from `held` is the measured part). The player's own start: 1.87 s; first frame ~5.6 s.
+What is left that the CFW owns: `adbon` 0.26 s and the card checks before the mount 0.34 s.
+
+
 ## First install without adb (2026-12-31, kit for player 1a5ae4ec)
 
 - The About-page taps (stock test mode) are not needed to install: stock's Settings > System > Firmware update flashes
