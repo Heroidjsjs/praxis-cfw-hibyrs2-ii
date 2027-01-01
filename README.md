@@ -147,3 +147,11 @@ files.
 ## For developers
 
 Building from source, the tests, and the code: [docs/development.md](docs/development.md).
+
+## How it was made
+
+Most of the code, the reverse-engineering of HiBy's firmware and the tests were written by Claude, Anthropic's AI,
+working under the project owner's direction. The owner set the rules (for example: never touch the FPGA firmware,
+the volume knob or HiBy's backup system), designed the interface and the logo, decided what went in, and tested every
+build on a real RS2 II. Each claim about HiBy's firmware in [docs/](docs/) cites where it comes from in HiBy's files, or
+is marked as inferred.
