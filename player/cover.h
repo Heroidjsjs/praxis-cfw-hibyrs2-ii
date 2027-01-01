@@ -19,3 +19,5 @@ int  cover_poll(int *slot, uintptr_t *tag, uint16_t **px, int *size);
 void cover_stats(int v[4]);
 /* synchronous load (tests, cache fill); is_dir 2: a file's embedded picture only; returns malloc'd RGB565 or NULL */
 uint16_t *cover_load(const char *src, int is_dir, int size);
+/* an image file (jpg / png) centre-cropped and scaled to w x h RGB565, synchronous; malloc'd, NULL = unreadable */
+uint16_t *cover_picture(const char *path, int w, int h);

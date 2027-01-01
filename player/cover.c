@@ -228,21 +228,25 @@ static unsigned char *embedded(const char *path, int *len) {
     return r;
 }
 
-/* decode, center-crop to a square, box-filter to size x size RGB565 */
-static uint16_t *to565(const unsigned char *img, int len, int size) {
-    int w, h, n;
+/* decode, center-crop to ow:oh, box-filter to ow x oh RGB565 */
+static uint16_t *to565wh(const unsigned char *img, int len, int ow, int oh) {
+    int w, h, n, size = ow > oh ? ow : oh;
     unsigned char *px = jpeg_ff(img, len, size, &w, &h);
     if (!px && stbi_info_from_memory(img, len, &w, &h, &n))
         px = (long)w * h > MAX_PIXELS ? png_rows(img, len, size, &w, &h)
                                       : stbi_load_from_memory(img, len, &w, &h, &n, 3);
     if (!px) return NULL;
-    int side = w < h ? w : h, x0 = (w - side) / 2, y0 = (h - side) / 2;
-    uint16_t *out = malloc((size_t)size * size * 2);
-    for (int oy = 0; out && oy < size; oy++) {
-        int ya = y0 + oy * side / size, yb = y0 + (oy + 1) * side / size;
+    int cw = w, ch = h;                                   /* the largest ow:oh part, centred */
+    if ((long)w * oh > (long)h * ow) cw = (int)((long)h * ow / oh); else ch = (int)((long)w * oh / ow);
+    if (cw < 1) cw = 1;
+    if (ch < 1) ch = 1;
+    int x0 = (w - cw) / 2, y0 = (h - ch) / 2;
+    uint16_t *out = malloc((size_t)ow * oh * 2);
+    for (int oy = 0; out && oy < oh; oy++) {
+        int ya = y0 + oy * ch / oh, yb = y0 + (oy + 1) * ch / oh;
         if (yb <= ya) yb = ya + 1;
-        for (int ox = 0; ox < size; ox++) {
-            int xa = x0 + ox * side / size, xb = x0 + (ox + 1) * side / size;
+        for (int ox = 0; ox < ow; ox++) {
+            int xa = x0 + ox * cw / ow, xb = x0 + (ox + 1) * cw / ow;
             if (xb <= xa) xb = xa + 1;
             unsigned r = 0, g = 0, b = 0, c = 0;
             for (int y = ya; y < yb; y++)
@@ -251,12 +255,13 @@ static uint16_t *to565(const unsigned char *img, int len, int size) {
                     r += p[0]; g += p[1]; b += p[2];
                 }
             r /= c; g /= c; b /= c;
-            out[oy * size + ox] = (uint16_t)((r >> 3) << 11 | (g >> 2) << 5 | b >> 3);
+            out[oy * ow + ox] = (uint16_t)((r >> 3) << 11 | (g >> 2) << 5 | b >> 3);
         }
     }
     free(px);   /* stbi_image_free is free() */
     return out;
 }
+static uint16_t *to565(const unsigned char *img, int len, int size) { return to565wh(img, len, size, size); }
 
 /* jpg/jpeg/png only (0 = not art): cover > folder > front > album > any other image > back/cd/inlay scans */
 static int rank(const char *name) {
@@ -641,4 +646,14 @@ int cover_poll(int *slot, uintptr_t *tag, uint16_t **px, int *size) {
         free(j);
         return 1;
     }
+}
+
+/* ponytail: a PNG over MAX_PIXELS comes from png_rows already cropped square, so a tall target crops it again to
+   its middle; give png_rows a w x h crop if such pictures matter */
+uint16_t *cover_picture(const char *path, int w, int h) {
+    int len;
+    unsigned char *b = slurp(path, &len);
+    uint16_t *r = b ? to565wh(b, len, w, h) : NULL;
+    free(b);
+    return r;
 }

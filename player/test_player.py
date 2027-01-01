@@ -4387,6 +4387,83 @@ class T(unittest.TestCase):
         r = self.run_ui(go + 'wait 1100\nquit\n', roots=card, conf=conf, env_extra=RT, state={'screen_to': 1, 'saver': 0})
         self.assertEqual(bl(r), 0)                                       # no screensaver: straight off
 
+    def saver_cards(self):
+        """TF1 with screensavers/ a.png (red) b.png (green) + a text file and a hidden picture; TF2 with c.png (blue)"""
+        tf1, tf2 = self.t + '/s_tf1', self.t + '/s_tf2'
+        for d, pics in ((tf1, {'b.png': (0, 255, 0), 'a.png': (255, 0, 0), '.x.png': (255, 255, 255)}),
+                        (tf2, {'c.png': (0, 0, 255)})):
+            os.makedirs(d + '/screensavers', exist_ok=True)
+            for n, rgb in pics.items():
+                ppm = d + '/p.ppm'
+                open(ppm, 'wb').write(b'P6\n40 60\n255\n' + bytes(rgb) * 2400)
+                ppm_to_png(ppm, d + '/screensavers/' + n); os.remove(ppm)
+        open(tf1 + '/screensavers/notes.txt', 'w').write('not a picture')
+        return tf1, tf2
+
+    def test_screensaver_dynamic_cover(self):
+        """stock's Dynamic cover: pictures from screensavers/ on TF1 then TF2 (jpg / png, no hidden files), the next
+        every 4 s; the band shows the time, 12 h with AM / PM"""
+        import re
+        tf1, tf2 = self.saver_cards()
+        conf = {'second_ms': 100}                # 15 "s" = 1.5 s to the saver, 1.5 s up; a picture every 400 ms
+        st = {'screen_to': 1, 'saver': 2}
+        self.run_ui('wait 1400\n' + 'saver\nwait 100\n' * 16 + 'quit\n', roots=f'{tf1}:{tf2}', conf=conf, state=st)
+        got = [g for g in re.findall(r'saver up (\d) n (\d+) i (\d+) px (\w+) edge \w+ time "([^"]*)"', self.ui_err)
+               if g[0] == '1']
+        seq = [g[2:4] for k, g in enumerate(got) if not k or g[2] != got[k - 1][2]]   # each picture once, in order
+        self.assertEqual(seq[:4], [('0', 'f80000'), ('1', '00fc00'), ('2', '0000f8'), ('0', 'f80000')][:len(seq)])
+        self.assertGreaterEqual(len(seq), 3)
+        self.assertTrue(all(g[1] == '3' for g in got))                    # a, b (TF1, by name), c (TF2); no others
+        self.assertRegex(got[0][4], r'^\d\d:\d\d$')
+        self.run_ui('wait 1800\nsaver\nset clock 2\nwait 400\nsaver\nquit\n', roots=f'{tf1}:{tf2}', conf=conf, state=st)
+        t = re.findall(r'saver up 1 n 3 .* time "([^"]*)"', self.ui_err)
+        self.assertRegex(t[0], r'^\d\d:\d\d$')
+        self.assertRegex(t[1], r'^\d{1,2}:\d\d [AP]M$')                 # kept current while up: now 12 h
+        self.run_ui('wait 300\nsaver\nquit\n', roots=f'{tf1}:{tf2}', conf=conf, state=st)
+        self.assertIn('saver up 0 ', self.ui_err)                          # not before the timeout
+
+    def test_screensaver_dynamic_cover_without_pictures(self):
+        """no pictures: the saver still comes up (stock: its background and the time); an unreadable file is skipped, so
+        one good picture stays"""
+        import re
+        d = self.t + '/s_none'
+        os.makedirs(d, exist_ok=True)
+        self.run_ui('wait 1800\nsaver\nquit\n', roots=d, conf={'second_ms': 100}, state={'screen_to': 1, 'saver': 2})
+        self.assertRegex(self.ui_err, r'saver up 1 n 0 i 0 px 000000 edge 000000 time "\d\d:\d\d"')
+        tf1, _ = self.saver_cards()
+        os.remove(tf1 + '/screensavers/b.png')
+        open(tf1 + '/screensavers/0bad.png', 'wb').write(b'\x89PNG not really')    # unreadable: skipped
+        self.run_ui('wait 1800\nsaver\nwait 600\nsaver\nquit\n', roots=tf1, conf={'second_ms': 100},
+                    state={'screen_to': 1, 'saver': 2})
+        self.assertEqual(re.findall(r'saver up 1 n 2 i (\d) px (\w+)', self.ui_err), [('1', 'f80000')] * 2)
+
+    def test_screensaver_picture_fills_the_screen(self):
+        """a wide picture: its middle part, cropped to the screen's 480:800 and scaled up, fills the screen (a square
+        crop would bring the red and blue ends in)"""
+        d = self.t + '/s_wide'
+        os.makedirs(d + '/screensavers', exist_ok=True)
+        row = bytes((255, 0, 0)) * 38 + bytes((0, 255, 0)) * 24 + bytes((0, 0, 255)) * 38   # 100 x 40: 24 = 40 * 480 / 800
+        open(d + '/w.ppm', 'wb').write(b'P6\n100 40\n255\n' + row * 40)
+        ppm_to_png(d + '/w.ppm', d + '/screensavers/w.png'); os.remove(d + '/w.ppm')
+        self.run_ui('wait 1800\nsaver\nquit\n', roots=d, conf={'second_ms': 100}, state={'screen_to': 1, 'saver': 2})
+        self.assertIn('saver up 1 n 1 i 0 px 00fc00 edge 00fc00 ', self.ui_err)
+
+    def test_screensaver_dynamic_cover_makes_the_folder(self):
+        """stock @0x4e80b4: choosing Dynamic cover with no screensavers folder on TF1 (mounted) makes it and says where
+        the pictures go; with the folder there, or no card in TF1, nothing"""
+        go = self.SYSP + 'tapt Display\nwait 300\ntapt Screensaver\nwait 300\ntapt Dynamic cover\nwait 400\n'
+        tf1 = self.t + '/s_mk'
+        os.makedirs(tf1, exist_ok=True)
+        mounts = {'proc/mounts': f'/dev/mmcblk0p1 {tf1} exfat rw 0 0\n'}
+        self.run_ui(go + 'expect screensavers folder\nstate saver\nquit\n', roots=tf1, files=mounts)
+        self.assertTrue(os.path.isdir(tf1 + '/screensavers'))
+        self.assertIn('saver=2', self.ui_err.replace(' ', ''))
+        self.run_ui(go + 'expectno screensavers folder\nquit\n', roots=tf1, files=mounts)   # already there
+        bare = self.t + '/s_bare'
+        os.makedirs(bare, exist_ok=True)
+        self.run_ui(go + 'expectno screensavers folder\nquit\n', roots=bare)              # not a mounted card
+        self.assertFalse(os.path.exists(bare + '/screensavers'))
+
     def test_clock_and_set_time(self):
         import re
         self.run_ui('wait 300\nstatus\nquit\n')

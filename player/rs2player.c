@@ -4980,22 +4980,160 @@ static void charge_tick(void) {          /* cable and UDC every poll (1 s), temp
    from "mem" (knob wakes it to a blank blue-white panel; stock's own standby hung it the same way). Screen off +
    auto power-off cover the battery side. */
 
-/* ---- stock "Screensaver: album cover": at the screen timeout the cover stays up for one more period, then off ---- */
-static lv_obj_t *saver;
-static uint32_t saver_at;
-static void saver_hide(void) { if (saver) { lv_obj_delete(saver); saver = NULL; } }
-static void saver_show(void) {
+/* ---- stock "Screensaver" (setting 74; list @0x4e7e20: Off / Album cover / Dynamic cover). hiby_screensavers.view:
+   the picture full screen, a band (black, alpha 0x50) over the lower 320 px with the title, the artist and the time
+   (AM / PM when the clock is 12 h; the view's 500 ms timer @0x5611bc keeps it current). Album cover: the current
+   track's cover (PRAXIS: blurred, the record on it). Dynamic cover: up to 50 pictures from <card>/screensavers, TF1
+   then TF2 (@0x560fcc, a:\screensavers\*, b:\screensavers\*), the next one every 8 ticks = 4 s (@0x5608fc), only
+   with 2 or more. PRAXIS: jpg / png, sorted by name (stock: directory order; its types not traced). At the screen
+   timeout the saver stays up one more period, then the screen goes off ---- */
+#define SAVER_MAX 50
+#define SAVER_STEP_S 4                            /* seconds (conf second_ms: the tests' second) */
+#define SAVER_BAND 320
+static lv_obj_t *saver, *saver_time;
+static uint32_t saver_at, saver_step;
+static char *saver_pic[SAVER_MAX];
+static int saver_n, saver_i;
+static lv_image_dsc_t saver_dsc;                          /* the picture shown (W x H RGB565) */
+static const lv_font_t *f_clock;                          /* the saver's time, 80 px (stock's digit images: 80 high) */
+static void opt_cb(lv_event_t *e);
+static int pic_cmp(const void *a, const void *b) { return strcasecmp(*(char *const *)a, *(char *const *)b); }
+static void saver_scan(void) {                            /* every show: cards come and go */
+    for (int i = 0; i < saver_n; i++) free(saver_pic[i]);
+    saver_n = 0;
+    char roots[1024];
+    snprintf(roots, sizeof roots, "%s", music_roots());
+    for (char *r = strtok(roots, ":"); r && saver_n < SAVER_MAX; r = strtok(NULL, ":")) {
+        char d[700];
+        snprintf(d, sizeof d, "%s/screensavers", r);
+        DIR *dir = opendir(d);
+        if (!dir) continue;
+        int first = saver_n;
+        struct dirent *x;
+        while (saver_n < SAVER_MAX && (x = readdir(dir))) {
+            const char *dot = strrchr(x->d_name, '.');
+            if (x->d_name[0] == '.' || !dot ||
+                (strcasecmp(dot, ".jpg") && strcasecmp(dot, ".jpeg") && strcasecmp(dot, ".png"))) continue;
+            char f[1000];
+            snprintf(f, sizeof f, "%s/%s", d, x->d_name);
+            if ((saver_pic[saver_n] = strdup(f))) saver_n++;
+        }
+        closedir(dir);
+        qsort(saver_pic + first, (size_t)(saver_n - first), sizeof *saver_pic, pic_cmp);
+    }
+}
+static void saver_picture(void) {                         /* Dynamic cover: picture saver_i (where it stopped last) */
+    if (saver_dsc.data) { lv_image_cache_drop(&saver_dsc); free((void *)saver_dsc.data); }
+    memset(&saver_dsc, 0, sizeof saver_dsc);
+    /* ponytail: decoded on the UI thread (a screen-sized JPEG, lowres), once every 4 s while nothing else runs on
+       screen; the cover worker if a wake tap ever feels late */
+    if (saver_n) saver_i %= saver_n;                     /* the cards changed since */
+    for (int k = 0; k < saver_n && !saver_dsc.data; k++, saver_i = (saver_i + 1) % saver_n) {
+        uint16_t *px = cover_picture(saver_pic[saver_i], W, H);
+        if (!px) continue;                                  /* unreadable: the next one */
+        saver_dsc.header.magic = LV_IMAGE_HEADER_MAGIC;
+        saver_dsc.header.cf = LV_COLOR_FORMAT_RGB565;
+        saver_dsc.header.w = W; saver_dsc.header.h = H; saver_dsc.header.stride = W * 2;
+        saver_dsc.data = (const uint8_t *)px; saver_dsc.data_size = (uint32_t)W * H * 2;
+        break;
+    }
+    if (saver) {
+        lv_obj_set_style_bg_image_src(saver, saver_dsc.data ? &saver_dsc : NULL, 0);
+        lv_obj_invalidate(saver);
+    }
+}
+static void saver_clock(void) {
+    time_t t = time(NULL);
+    struct tm tm;
+    localtime_r(&t, &tm);
+    char s[24];
+    if (state_get("clock", 1) == 2)
+        snprintf(s, sizeof s, "%d:%02d %s", (tm.tm_hour + 11) % 12 + 1, tm.tm_min, tm.tm_hour < 12 ? "AM" : "PM");
+    else snprintf(s, sizeof s, "%02d:%02d", tm.tm_hour, tm.tm_min);
+    set_text(saver_time, s);
+}
+static void saver_hide(void) {
+    if (saver) { lv_obj_delete(saver); saver = saver_time = NULL; }
+    if (saver_dsc.data) { lv_image_cache_drop(&saver_dsc); free((void *)saver_dsc.data); }
+    memset(&saver_dsc, 0, sizeof saver_dsc);
+}
+static void saver_show(int mode) {
     saver = lv_obj_create(lv_layer_top());
     lv_obj_remove_style_all(saver);
     lv_obj_set_size(saver, W, H);
     lv_obj_set_style_bg_opa(saver, LV_OPA_COVER, 0);
     lv_obj_set_style_bg_color(saver, lv_color_hex(C_BG), 0);
-    if (bd_cover_dsc.data) lv_obj_set_style_bg_image_src(saver, &bd_cover_dsc, 0);
     lv_obj_add_flag(saver, LV_OBJ_FLAG_CLICKABLE);         /* swallows the waking tap */
-    lv_obj_t *im = lv_image_create(saver);
-    lv_image_set_src(im, &sleeve_dsc);
-    lv_obj_center(im);
-    saver_at = now_ms();
+    if (mode == 2) {
+        saver_scan();
+        saver_picture();
+    } else {
+        if (bd_cover_dsc.data) lv_obj_set_style_bg_image_src(saver, &bd_cover_dsc, 0);
+        lv_obj_t *im = lv_image_create(saver);
+        lv_image_set_src(im, &sleeve_dsc);
+        lv_obj_align(im, LV_ALIGN_CENTER, 0, -SAVER_BAND / 2);
+    }
+    lv_obj_t *band = lv_obj_create(saver);
+    lv_obj_remove_style_all(band);
+    lv_obj_set_size(band, W, SAVER_BAND);
+    lv_obj_align(band, LV_ALIGN_BOTTOM_MID, 0, 0);
+    lv_obj_set_style_bg_color(band, lv_color_black(), 0);
+    lv_obj_set_style_bg_opa(band, 0x50, 0);
+    lv_obj_set_style_pad_hor(band, 36, 0);                 /* the view's x 36 */
+    lv_obj_set_style_pad_top(band, 66, 0);                 /* title at y 546 = the band's top + 66 */
+    lv_obj_set_flex_flow(band, LV_FLEX_FLOW_COLUMN);
+    lv_obj_remove_flag(band, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
+    eng_status s;
+    eng_status_get(&s);
+    lv_obj_t *l = label(band, f_l, C_TEXT, "");
+    lv_label_set_text(l, s.title);                         /* not through T(): a track's own words */
+    lv_obj_set_width(l, lv_pct(100));
+    lv_label_set_long_mode(l, LV_LABEL_LONG_DOT);
+    l = label(band, f_m, C_MUTED, "");
+    lv_label_set_text(l, s.artist);
+    lv_obj_set_width(l, lv_pct(100));
+    lv_label_set_long_mode(l, LV_LABEL_LONG_DOT);
+    if (!f_clock) {
+        char path[600];
+        snprintf(path, sizeof path, "A:%s", hw_path("/usr/resource/fonts/rs2player-bold.font"));
+        if (access(path + 2, R_OK) || !(f_clock = lv_tiny_ttf_create_file(path, 80))) f_clock = f_l;
+    }
+    saver_time = label(band, f_clock, C_TEXT, "");
+    lv_obj_set_style_pad_top(saver_time, 24, 0);
+    saver_clock();
+    saver_at = saver_step = now_ms();
+}
+static void saver_tick(uint32_t now) {                    /* while up: the time; Dynamic cover: the next picture */
+    if (!saver) return;
+    saver_clock();
+    uint32_t step = (uint32_t)SAVER_STEP_S * (uint32_t)conf_get("second_ms", 1000);
+    if (state_get("saver", 0) == 2 && saver_n >= 2 && now - saver_step >= step) {
+        saver_step = now;
+        saver_i = (saver_i + 1) % saver_n;
+        saver_picture();
+    }
+}
+static int card_mounted_at(const char *root) {            /* root is a mount point in /proc/mounts */
+    FILE *f = fopen(hw_path("/proc/mounts"), "r");
+    if (!f) return 0;
+    char l[700], dev[300], mp[300];
+    int on = 0;
+    while (!on && fgets(l, sizeof l, f)) on = sscanf(l, "%299s %299s", dev, mp) == 2 && !strcmp(mp, root);
+    fclose(f);
+    return on;
+}
+static void saver_dd_cb(lv_event_t *e) {                  /* stock @0x4e80b4: Dynamic cover without the folder on TF1 */
+    opt_cb(e);                                            /* makes a:\screensavers\ and says where the pictures go */
+    if (state_get("saver", 0) != 2) return;
+    char roots[1024], d[700];
+    snprintf(roots, sizeof roots, "%s", music_roots());
+    char *tf1 = strtok(roots, ":");
+    if (!tf1 || !card_mounted_at(tf1)) return;
+    snprintf(d, sizeof d, "%s/screensavers", tf1);
+    struct stat sb;
+    if (!stat(d, &sb)) return;
+    mkdir(d, 0755);
+    info_box("Screensaver", "Put your pictures (jpg, png) in the screensavers folder on the card in TF1.");
 }
 
 /* ---- System > Shortcut menu tiles (stock "Function selection") ---- */
@@ -6081,7 +6219,7 @@ static void build_system(lv_obj_t *p) {
     opt_dropdown(c, "Text size", "Default\nMiddle\nBig", "text_size", 0, text_cb);
     opt_dropdown(c, "Screen off after", "Never\n15 s\n30 s\n1 min\n2 min\n5 min\n10 min", "screen_to", 3, NULL);
     opt_dropdown(c, "Screen rotation", "Normal\n180\xc2\xb0", "rotation", 0, rot_cb);
-    opt_dropdown(c, "Screensaver", "Off (screen goes dark)\nAlbum cover", "saver", 0, NULL);
+    opt_dropdown(c, "Screensaver", "Off (screen goes dark)\nAlbum cover\nDynamic cover", "saver", 0, saver_dd_cb);
     opt_dropdown(c, "Clock in status bar", "Off\n24 h\n12 h", "clock", 1, NULL);
     opt_switch(c, "Battery % in status bar", "bat_pct", 1);
     card_lines(c);
@@ -6453,8 +6591,10 @@ static void sleep_tick(const eng_status *s) {          /* stock: "Sleep timer re
     int k = state_get("screen_to", 3);
     uint32_t to = k > 0 && k < 7 ? (uint32_t)scr_s[k] * (uint32_t)conf_get("second_ms", 1000) : 0;
     if (saver && last_input > saver_at) saver_hide();     /* any key / touch */
+    saver_tick(now);
+    int sv = state_get("saver", 0);
     if (to && !screen_off && !shutdown_at && now - last_input >= to) {
-        if (!saver && state_get("saver", 0) && art_has) saver_show();
+        if (!saver && (sv == 2 || (sv == 1 && art_has))) saver_show(sv);
         else if (!saver || now - saver_at >= to) { saver_hide(); screen_set(1); }
     }
     charge_tick();
@@ -7086,6 +7226,13 @@ static void script_step(void) {
     else if (!strncmp(line, "audit", 5)) audit();
     else if (!strncmp(line, "objs", 4))                /* objects on the screen (hidden too); Play's set widgets */
         fprintf(stderr, "objs %d play %d\n", obj_count(lv_screen_active()), !!dd_mode + !!sw_fade + !!sw_gapless);
+    else if (!strncmp(line, "saver", 5)) {              /* the screensaver: up, pictures, which one, its middle pixel */
+        const uint16_t *d = (const uint16_t *)saver_dsc.data;
+        uint16_t c = d ? d[H / 2 * W + W / 2] : 0, e = d ? d[H / 2 * W] : 0;     /* the middle, the left edge */
+        fprintf(stderr, "saver up %d n %d i %d px %02x%02x%02x edge %02x%02x%02x time \"%s\"\n", !!saver, saver_n,
+                saver_i, (c >> 11) << 3, (c >> 5 & 63) << 2, (c & 31) << 3, (e >> 11) << 3, (e >> 5 & 63) << 2,
+                (e & 31) << 3, saver_time ? lv_label_get_text(saver_time) : "");
+    }
     else if (!strncmp(line, "libwait", 7)) libwaiting = 1;
     else if (sscanf(line, "waitpos %d", &a) == 1) { waitpos_ms = a; waitpos_t0 = now_ms(); }
     else if (!strncmp(line, "frames", 6)) fprintf(stderr, "frames %u sleep %u\n", frames_drawn, (unsigned)idle_ms);
@@ -7271,6 +7418,7 @@ static void script_step(void) {
         fprintf(stderr, "tint %s=%06x\n", line + 5,
                 l ? lv_color_to_u32(lv_obj_get_style_text_color(l, 0)) & 0xFFFFFF : 0);
     }
+    else if (sscanf(line, "set %199s %d", s, &a) == 2) state_set(s, a);   /* "set key N": no input, nothing applied */
     else if (sscanf(line, "state %199s", s) == 1) {    /* "state key": print a state value (tests) */
         fprintf(stderr, "state %s=%d\n", s, state_get(s, -1));
     }
